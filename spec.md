@@ -14,7 +14,7 @@ Es el backend REST de **Trendy Lokura**, una cadena de tiendas de cosméticos co
 | Framework | Spring Boot 3.5.7 |
 | Acceso a datos | **Spring JDBC** (`JdbcTemplate` / `NamedParameterJdbcTemplate`) con SQL escrito a mano |
 | Base de datos | PostgreSQL 17 |
-| Validación | Jakarta Bean Validation (`spring-boot-starter-validation`) |
+| Validación | Jakarta Bean Validation (`spring-boot-starter-validation`), solo para presencia de campos; los CHECK los valida la BD |
 | Boilerplate | Lombok |
 | Documentación de API | springdoc-openapi: Swagger UI en `/swagger-ui.html` |
 | Build | Maven (`./mvnw`) |
@@ -162,15 +162,26 @@ public class Sede {
 `BeanPropertyRowMapper` mapea `id_sede` → `idSede` sin configuración adicional.
 
 ### DTO de entrada
-Las anotaciones replican los `NOT NULL` y `CHECK` del DDL para dar mensajes más claros. **La BD sigue siendo la autoridad final**: si algo pasa la validación de Java y lo rechaza un constraint, el handler responde con el nombre del constraint.
+En Java **solo se valida que el campo venga** (`@NotNull`, `@NotBlank`). El tipo ya lo valida Jackson al leer el JSON. **Los `CHECK` y `UNIQUE` del DDL NO se replican en Java**: los responde PostgreSQL. Así, el 400 o 409 trae en `constraint` el nombre real (`chk_productos_precio_positivo`), que es lo que exige la plantilla del estándar.
+
+Si se valida un CHECK en Java (con `@Positive`, `@Pattern`, `@Min`, `@Max`, `@Email`, `@Size`, etc.), la petición se rechaza antes de llegar a la BD y la respuesta sale con `constraint: null`. Entonces el endpoint ya no devuelve lo que se documentó. Por eso **esas anotaciones no se usan** para reglas que ya están en el DDL.
+
 ```java
 @Data
 public class SedeRequest {
     @NotNull private Integer idSede;      // solo en POST; en PUT el id va en la ruta
-    @NotBlank @Size(max = 80) private String nombre;
-    private String idAdmin;
+    @NotBlank private String nombre;      // presencia; el resto lo valida la BD
+    private String idAdmin;               // opcional (columna sin NOT NULL)
 }
 ```
+
+| Regla del DDL | Dónde se valida | Respuesta |
+| --- | --- | --- |
+| `NOT NULL` | `@NotNull` / `@NotBlank` en el DTO | 400, `constraint: null` (PostgreSQL tampoco le pone nombre) |
+| `CHECK` (`chk_...`) | Solo la BD | 400, `constraint: "chk_..."` |
+| PK / `UNIQUE` (`pk_...`, `uq_...`) | Solo la BD | 409, `constraint: "pk_..."` / `"uq_..."` |
+| FK (`fk_...`) | Solo la BD | 409, `constraint: "fk_..."` |
+| Id de la ruta inexistente | Service (`RecursoNoEncontradoException`) | 404, `constraint: null` |
 
 ### Repository (JDBC)
 ```java
@@ -289,10 +300,12 @@ public class SedeController {
 | Origen | HTTP |
 | --- | --- |
 | `RecursoNoEncontradoException` o una ruta inexistente | 404 |
-| `@Valid` fallido, JSON mal formado o un tipo inválido en la ruta | 400 (`constraint: null`) |
+| `@Valid` fallido (falta un campo), JSON mal formado o un tipo inválido en la ruta | 400 (`constraint: null`) |
 | SQLSTATE `23514` CHECK, `23502` NOT NULL, `22001` texto demasiado largo | 400 |
 | SQLSTATE `23505` PK/UNIQUE duplicado | 409 |
-| SQLSTATE `23503` FK inexistente o borrado bloqueado por RESTRICT | 409 |
+| SQLSTATE `23503` FK hacia un registro que no existe, o borrado bloqueado por RESTRICT | 409 |
+
+> **Nota:** el estándar define el 409 para "duplicado o borrado bloqueado por RESTRICT", pero no dice qué hacer con un POST o PUT que apunta a un padre inexistente (por ejemplo, un empleado con `id_sede = 99`). En este backend ese caso también es **409**, con el nombre del `fk_...` y el mensaje "El registro referenciado no existe". Así se documenta en las fichas.
 
 ### Mapa de tablas a rutas
 
@@ -377,6 +390,7 @@ Para dejar los datos como al principio, basta con volver a ejecutar el DDL conso
 
 - [ ] Las rutas, los nombres de campos y los códigos HTTP siguen la sección 6.
 - [ ] El SQL usa parámetros nombrados y columnas explícitas, sin JPA.
+- [ ] Los DTO solo validan presencia (`@NotNull` / `@NotBlank`); ningún CHECK del DDL está replicado en Java.
 - [ ] Un id inexistente devuelve 404 con el cuerpo `{status, error, constraint}`.
 - [ ] Se probó cada error documentado contra la BD y el `constraint` coincide con el DDL.
 - [ ] Las operaciones de varias sentencias son `@Transactional`.
