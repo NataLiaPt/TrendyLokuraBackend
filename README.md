@@ -13,11 +13,12 @@ PostgreSQL 17 · Maven Wrapper. Este repositorio contiene **solo backend**.
 ## Integrantes
 
 | Nombre completo | Usuario GitHub | Parte del proyecto |
-|---|---|---|
-| _(completar)_ | `devinalzate` | |
-| _(completar)_ | `lymq17` | |
+| Bettsy Liliana Garces| 'bettsygarbur' |Fronted|
+| Devin Santiago Alzate | `devinalzate` |Fronted |
+| Ladi Yolima Martinez  | `lymq17` |Backend |
+| Paula Natalia Rincon | `NataLiaPt` |Backend |
+| Juan Camilo Moreno | `JuanCamiloMorenoGalean0` |Backend |
 
-> **Pendiente:** reemplazar por los nombres completos de los integrantes del grupo.
 
 ---
 
