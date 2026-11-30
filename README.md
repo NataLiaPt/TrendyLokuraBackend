@@ -12,12 +12,15 @@ PostgreSQL 17 · Maven Wrapper. Este repositorio contiene **solo backend**.
 
 ## Integrantes
 
+## 👥 Equipo de desarrollo
+
 | Nombre completo | Usuario GitHub | Parte del proyecto |
-| Bettsy Liliana Garces| 'bettsygarbur' |Fronted|
-| Devin Santiago Alzate | `devinalzate` |Fronted |
-| Ladi Yolima Martinez  | `lymq17` |Backend |
-| Paula Natalia Rincon | `NataLiaPt` |Backend |
-| Juan Camilo Moreno | `JuanCamiloMorenoGalean0` |Backend |
+| :--- | :---: | :---: |
+| Bettsy Liliana Garcés | [@bettsygarbur](https://github.com/bettsygarbur) | Frontend |
+| Devin Santiago Alzate | [@devinalzate](https://github.com/devinalzate) | Frontend |
+| Ladi Yolima Martínez | [@lymq17](https://github.com/lymq17) | Backend |
+| Paula Natalia Rincón | [@NataLiaPt](https://github.com/NataLiaPt) | Backend |
+| Juan Camilo Moreno | [@JuanCamiloMorenoGalean0](https://github.com/JuanCamiloMorenoGalean0) | Backend |
 
 
 ---
