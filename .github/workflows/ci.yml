@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Compilar, probar y empaquetar
+    runs-on: ubuntu-latest
+
+    # PostgreSQL 17 real como servicio del job.
+    # Las pruebas aceptan TEST_DB_URL (ruta externa) o, si no existe,
+    # levantan PostgreSQL con Testcontainers (uso local con Docker).
+    # En CI se usa el servicio: es determinista y no depende del socket
+    # de Docker dentro del JVM de pruebas.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: trendy_lokura_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d trendy_lokura_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      TEST_DB_URL: jdbc:postgresql://127.0.0.1:5432/trendy_lokura_test
+      TEST_DB_USER: postgres
+      TEST_DB_PASSWORD: postgres
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Version de Java
+        run: java -version
+
+      - name: PostgreSQL disponible
+        run: pg_isready -h 127.0.0.1 -p 5432 -U postgres || true
+
+      - name: Resolver dependencias
+        run: ./mvnw -B -q dependency:go-offline
+
+      - name: Compilar
+        run: ./mvnw -B -DskipTests compile
+
+      - name: Pruebas unitarias y de integracion (PostgreSQL 17 real)
+        run: ./mvnw -B test
+
+      - name: Verificar que las pruebas se ejecutaron
+        run: |
+          total=$(grep -ho "Tests run: [0-9]*" target/surefire-reports/*.txt | awk -F': ' '{s+=$2} END {print s+0}')
+          echo "Pruebas ejecutadas en total: $total"
+          grep -h "Tests run:" target/surefire-reports/*.txt | sed 's/^/  /'
+          test "$total" -ge 80
+
+      - name: Empaquetar
+        run: ./mvnw -B -DskipTests package
+
+      - name: Contrato OpenAPI
+        run: ./mvnw -B -Dtest=OpenApiContractIT -DfailIfNoTests=false test
+
+      - name: Construir imagen Docker
+        run: docker build -t trendy-lokura-backend:${{ github.sha }} .

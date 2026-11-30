@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Entorno local y registros de build ###
+.env
+*.log
