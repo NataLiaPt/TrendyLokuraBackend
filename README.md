@@ -12,7 +12,7 @@ PostgreSQL 17 · Maven Wrapper. Este repositorio contiene **solo backend**.
 
 ## Integrantes
 
-## 👥 Equipo de desarrollo
+## Equipo de desarrollo
 
 | Nombre completo | Usuario GitHub | Parte del proyecto |
 | :--- | :---: | :---: |
