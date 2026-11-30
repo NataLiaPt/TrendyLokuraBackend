@@ -100,6 +100,13 @@ class HttpContractIT extends PostgresTestBase {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
 
+        // Origen de ng serve (frontend Angular).
+        mockMvc.perform(options("/api/sedes")
+                        .header("Origin", "http://localhost:4200")
+                        .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4200"));
+
         mockMvc.perform(options("/api/sedes")
                         .header("Origin", "http://sitio-no-autorizado.example")
                         .header("Access-Control-Request-Method", "GET"))

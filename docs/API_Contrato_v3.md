@@ -264,7 +264,7 @@ Ningún trigger lo actualiza; el cliente decide cuándo reemplazarlo.
 ## 6. CORS
 
 Orígenes permitidos por variable de entorno `CORS_ALLOWED_ORIGINS`
-(por defecto `http://localhost:5173,http://localhost:3000`). Nunca `*`.
+(por defecto `http://localhost:4200,http://localhost:5173,http://localhost:3000`; `4200` es el origen de `ng serve` del frontend Angular). Nunca `*`.
 
 ---
 
