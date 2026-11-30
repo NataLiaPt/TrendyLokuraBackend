@@ -17,7 +17,8 @@ import sys
 import urllib.error
 import urllib.request
 
-BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://localhost:8080"
+_argumentos = [a for a in sys.argv[1:] if not a.startswith("--")]
+BASE = _argumentos[0].rstrip("/") if _argumentos else "http://localhost:8080"
 
 
 def peticion(metodo, ruta, cuerpo=None):
@@ -121,7 +122,73 @@ def listar_bajo_recompra():
               f"{fila['cantidad']:>5} {fila['cantidad_sugerida']:>6}")
 
 
+def demo():
+    """Recorre el caso de uso completo sin pedir datos: sirve para la demo."""
+    import random
+
+    sufijo = str(random.randint(1000, 9999))
+    print("\n=== DEMO: escenario completo (R5) ===\n")
+
+    sede = peticion("POST", "/api/sedes", {"nombre": "Sede Demo " + sufijo})[1]["id_sede"]
+    cedula = "19" + sufijo + "00"
+    peticion("POST", "/api/empleados", {
+        "cedula": cedula, "nombre": "Empleado Demo",
+        "correo": f"demo{sufijo}@trendylokura.com", "sueldo": 2000000, "id_sede": sede})
+    prov = peticion("POST", "/api/proveedores",
+                    {"nombre": "Proveedor Demo " + sufijo, "id_sede": sede})[1]["id_proveedor"]
+    cat = peticion("POST", "/api/categorias",
+                   {"nombre": "Categoria Demo " + sufijo, "id_proveedor": prov})[1]["id_categoria"]
+    con_stock = peticion("POST", "/api/productos", {
+        "nombre": "Producto Demo A " + sufijo, "id_categoria": cat,
+        "id_proveedor": prov, "id_sede": sede, "precio": 5000})[1]["id_producto"]
+    sin_stock = peticion("POST", "/api/productos", {
+        "nombre": "Producto Demo B " + sufijo, "id_categoria": cat,
+        "id_proveedor": prov, "id_sede": sede, "precio": 9000})[1]["id_producto"]
+    peticion("POST", "/api/stock",
+             {"id_producto": con_stock, "id_sede": sede, "cantidad": 10, "pto_recompra": 5})
+    peticion("POST", "/api/stock",
+             {"id_producto": sin_stock, "id_sede": sede, "cantidad": 0, "pto_recompra": 5})
+    print(f"  Escenario creado: sede {sede}, empleado {cedula}, "
+          f"productos {con_stock} (stock 10) y {sin_stock} (stock 0)")
+
+    print("\n  1) Venta con éxito")
+    codigo, datos = peticion("POST", "/api/ventas", {
+        "id_empleado": cedula, "id_cliente": "52123456",
+        "lineas": [{"id_producto": con_stock}]})
+    if codigo == 201:
+        stock = peticion("GET", f"/api/stock/{con_stock}/{sede}")[1]["cantidad"]
+        print(f"     201 · id_venta={datos['id_venta']} · stock quedó en {stock} (era 10)")
+    else:
+        mostrar_error(codigo, datos)
+
+    print("\n  2) Venta que falla a mitad: una línea con stock y otra sin stock")
+    codigo, datos = peticion("POST", "/api/ventas", {
+        "id_empleado": cedula, "id_cliente": "52123456",
+        "lineas": [{"id_producto": con_stock}, {"id_producto": sin_stock}]})
+    mostrar_error(codigo, datos)
+    stock = peticion("GET", f"/api/stock/{con_stock}/{sede}")[1]["cantidad"]
+    print(f"     El stock NO cambió: sigue en {stock} (rollback completo)")
+
+    print("\n  3) Alertas de reposición (vista)")
+    listar_bajo_recompra()
+
+    print("\n  4) Reporte comercial por sede (vista)")
+    codigo, datos = peticion("GET", "/api/reportes/ventas-por-sede")
+    if codigo == 200:
+        for fila in datos:
+            print(f"     {fila['nombre_sede'][:34]:<34} ventas={fila['ventas']} "
+                  f"líneas={fila['lineas_vendidas']} empleados={fila['empleados']}")
+    else:
+        mostrar_error(codigo, datos)
+
+    print("\n=== Fin de la demo ===\n")
+
+
 def main():
+    if "--demo" in sys.argv:
+        demo()
+        return
+
     print("=" * 66)
     print(" Trendy Lokura - cliente de consola")
     print(" API:", BASE)

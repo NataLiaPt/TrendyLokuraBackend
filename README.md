@@ -277,6 +277,14 @@ python cliente/consulta_api.py http://otro-host:8080
 Permite listar productos, registrar una venta y ver los mensajes de error que
 devuelve la API.
 
+Para la sustentación hay un recorrido automático que crea el escenario y demuestra
+el caso de uso completo (venta exitosa, venta que falla con rollback, alertas y
+reporte):
+
+```bash
+python cliente/consulta_api.py --demo
+```
+
 ---
 
 ## Problemas frecuentes

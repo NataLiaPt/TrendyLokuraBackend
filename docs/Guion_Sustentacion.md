@@ -19,6 +19,10 @@ Duración: 15 minutos (7 de demostración + 8 de preguntas). La nota es individu
    **pgAdmin** con la tabla `venta` y `stock` a la vista.
 4. Tener listo el cliente de consola: `python cliente/consulta_api.py`
 
+**Atajo:** `python cliente/consulta_api.py --demo` crea el escenario y ejecuta el
+recorrido completo (venta exitosa, venta fallida con rollback, alertas y reporte) sin
+escribir nada. Sirve para ensayar y para los 7 minutos de demostración.
+
 ---
 
 ## Demostración (7 minutos)
