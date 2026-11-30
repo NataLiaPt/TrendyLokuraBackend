@@ -77,6 +77,7 @@ Variables: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `PORT`, `CORS_ALLOWED_ORIGINS`
 | `sql/01_esquema.sql` | 9 tablas, 43 constraints con nombre, `IDENTITY` y `seq_venta` |
 | `sql/02_vistas.sql` | `vista_stock_bajo_recompra` y `vista_ventas_por_sede` |
 | `sql/03_datos_prueba.sql` | Datos de ejemplo + sincronización de secuencias |
+| `sql/04_consultas_ejemplo.sql` | Subconsultas de R3 comentadas (evidencia para la revisión) |
 | `db/trendy_lokura_ddl_consolidado.sql` | Referencia histórica del Entregable 3 (contiene `DROP TABLE`) |
 | `db/migracion/` | Migración no destructiva para bases ya existentes |
 
