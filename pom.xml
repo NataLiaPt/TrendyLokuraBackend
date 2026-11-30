@@ -65,6 +65,18 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- PostgreSQL real en pruebas de integracion (nunca H2 ni mocks de BD).
+		     Versiones gestionadas por el BOM de Spring Boot 3.5.7. -->
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -91,6 +103,22 @@
 							<artifactId>lombok</artifactId>
 						</exclude>
 					</excludes>
+				</configuration>
+			</plugin>
+			<!-- Las pruebas de integracion terminan en *IT y tambien se ejecutan
+			     en la fase test: el pipeline valida todo con un solo comando. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<includes>
+						<include>**/*Test.java</include>
+						<include>**/*Tests.java</include>
+						<include>**/*IT.java</include>
+					</includes>
+					<!-- Si no se encuentra ninguna prueba, el build falla:
+					     evita que un CI verde oculte que no se ejecuto nada. -->
+					<failIfNoTests>true</failIfNoTests>
 				</configuration>
 			</plugin>
 		</plugins>

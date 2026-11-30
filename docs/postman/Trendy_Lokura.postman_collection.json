@@ -1,0 +1,288 @@
+{
+  "info": {
+    "name": "Trendy Lokura - API v3",
+    "description": "Coleccion de todos los endpoints aprobados del backend de Trendy Lokura. Los IDs de sedes, proveedores, categorias, productos y comisiones los genera PostgreSQL: no se envian en el POST. Las ventas se registran con lineas[] o con el cuerpo de una sola linea del PDF v2.0. No existen DELETE de ventas ni de comisiones (405).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "idSede", "value": "1" },
+    { "key": "cedula", "value": "1020202020" },
+    { "key": "idProveedor", "value": "1" },
+    { "key": "idCategoria", "value": "1" },
+    { "key": "idProducto", "value": "1" },
+    { "key": "idVenta", "value": "1001" },
+    { "key": "idComision", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Sedes",
+      "item": [
+        {
+          "name": "Listar sedes (filtros opcionales)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/sedes?id_sede={{idSede}}" }
+        },
+        {
+          "name": "Consultar sede",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/sedes/{{idSede}}" }
+        },
+        {
+          "name": "Crear sede (sin ID)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/sedes",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Trendy Lokura Nueva\",\n  \"id_admin\": null\n}" }
+          }
+        },
+        {
+          "name": "Actualizar sede (asignar administrador)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/sedes/{{idSede}}",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Trendy Lokura Nueva\",\n  \"id_admin\": \"{{cedula}}\"\n}" }
+          }
+        },
+        {
+          "name": "Eliminar sede",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/sedes/{{idSede}}" }
+        }
+      ]
+    },
+    {
+      "name": "Empleados",
+      "item": [
+        {
+          "name": "Listar empleados (filtros opcionales)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/empleados?id_sede={{idSede}}" }
+        },
+        {
+          "name": "Consultar empleado",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/empleados/{{cedula}}" }
+        },
+        {
+          "name": "Crear empleado",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/empleados",
+            "body": { "mode": "raw", "raw": "{\n  \"cedula\": \"1090909090\",\n  \"nombre\": \"Sara Medina\",\n  \"correo\": \"sara.medina@trendylokura.com\",\n  \"sueldo\": 2500000,\n  \"id_sede\": {{idSede}}\n}" }
+          }
+        },
+        {
+          "name": "Actualizar empleado (sin cedula en el cuerpo)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/empleados/{{cedula}}",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Sara Medina Pardo\",\n  \"correo\": \"sara.medina@trendylokura.com\",\n  \"sueldo\": 2600000,\n  \"id_sede\": {{idSede}}\n}" }
+          }
+        },
+        {
+          "name": "Eliminar empleado",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/empleados/{{cedula}}" }
+        }
+      ]
+    },
+    {
+      "name": "Proveedores",
+      "item": [
+        { "name": "Listar proveedores", "request": { "method": "GET", "url": "{{baseUrl}}/api/proveedores" } },
+        { "name": "Consultar proveedor", "request": { "method": "GET", "url": "{{baseUrl}}/api/proveedores/{{idProveedor}}" } },
+        {
+          "name": "Crear proveedor (sin ID)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/proveedores",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Cosmeticos Andinos S.A.S.\",\n  \"id_sede\": {{idSede}}\n}" }
+          }
+        },
+        {
+          "name": "Actualizar proveedor",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/proveedores/{{idProveedor}}",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Cosmeticos Andinos S.A.S.\",\n  \"id_sede\": {{idSede}}\n}" }
+          }
+        },
+        { "name": "Eliminar proveedor", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/proveedores/{{idProveedor}}" } }
+      ]
+    },
+    {
+      "name": "Categorias",
+      "item": [
+        { "name": "Listar categorias", "request": { "method": "GET", "url": "{{baseUrl}}/api/categorias" } },
+        { "name": "Consultar categoria", "request": { "method": "GET", "url": "{{baseUrl}}/api/categorias/{{idCategoria}}" } },
+        {
+          "name": "Crear categoria (sin ID)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/categorias",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Labiales\",\n  \"id_proveedor\": {{idProveedor}}\n}" }
+          }
+        },
+        {
+          "name": "Actualizar categoria",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/categorias/{{idCategoria}}",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Labiales\",\n  \"id_proveedor\": {{idProveedor}}\n}" }
+          }
+        },
+        { "name": "Eliminar categoria", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/categorias/{{idCategoria}}" } }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        { "name": "Listar productos (filtros opcionales)", "request": { "method": "GET", "url": "{{baseUrl}}/api/productos?id_categoria={{idCategoria}}&id_sede={{idSede}}" } },
+        { "name": "Consultar producto", "request": { "method": "GET", "url": "{{baseUrl}}/api/productos/{{idProducto}}" } },
+        {
+          "name": "Crear producto (sin ID)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/productos",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Labial mate Rojo Pasion\",\n  \"id_categoria\": {{idCategoria}},\n  \"id_proveedor\": {{idProveedor}},\n  \"id_sede\": {{idSede}},\n  \"precio\": 32000\n}" }
+          }
+        },
+        {
+          "name": "Actualizar producto",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/productos/{{idProducto}}",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Labial mate Rojo Pasion\",\n  \"id_categoria\": {{idCategoria}},\n  \"id_proveedor\": {{idProveedor}},\n  \"id_sede\": {{idSede}},\n  \"precio\": 33500\n}" }
+          }
+        },
+        { "name": "Eliminar producto (CASCADE sobre stock)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/productos/{{idProducto}}" } }
+      ]
+    },
+    {
+      "name": "Stock",
+      "item": [
+        { "name": "Listar stock", "request": { "method": "GET", "url": "{{baseUrl}}/api/stock?id_sede={{idSede}}" } },
+        { "name": "Stock bajo recompra", "request": { "method": "GET", "url": "{{baseUrl}}/api/stock/bajo-recompra" } },
+        { "name": "Consultar stock (PK compuesta)", "request": { "method": "GET", "url": "{{baseUrl}}/api/stock/{{idProducto}}/{{idSede}}" } },
+        {
+          "name": "Crear stock (cantidad omitida = 0)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/stock",
+            "body": { "mode": "raw", "raw": "{\n  \"id_producto\": {{idProducto}},\n  \"id_sede\": {{idSede}},\n  \"pto_recompra\": 5\n}" }
+          }
+        },
+        {
+          "name": "Actualizar stock",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/stock/{{idProducto}}/{{idSede}}",
+            "body": { "mode": "raw", "raw": "{\n  \"cantidad\": 20,\n  \"pto_recompra\": 5\n}" }
+          }
+        },
+        { "name": "Eliminar stock", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/stock/{{idProducto}}/{{idSede}}" } }
+      ]
+    },
+    {
+      "name": "Ventas",
+      "item": [
+        { "name": "Listar ventas (lineas)", "request": { "method": "GET", "url": "{{baseUrl}}/api/ventas?id_venta={{idVenta}}" } },
+        { "name": "Consultar venta completa", "request": { "method": "GET", "url": "{{baseUrl}}/api/ventas/{{idVenta}}" } },
+        { "name": "Consultar linea de venta", "request": { "method": "GET", "url": "{{baseUrl}}/api/ventas/{{idVenta}}/{{idProducto}}" } },
+        {
+          "name": "Crear venta multilinea",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/ventas",
+            "body": { "mode": "raw", "raw": "{\n  \"id_empleado\": \"{{cedula}}\",\n  \"id_cliente\": \"52123456\",\n  \"lineas\": [\n    { \"id_producto\": 1, \"descuento\": 0 },\n    { \"id_producto\": 2, \"descuento\": 10 }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "Crear venta de una linea (compatibilidad v2.0)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/ventas",
+            "body": { "mode": "raw", "raw": "{\n  \"id_empleado\": \"{{cedula}}\",\n  \"id_cliente\": \"52123456\",\n  \"id_producto\": 1,\n  \"descuento\": 5\n}" }
+          }
+        },
+        {
+          "name": "Actualizar linea de venta",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/ventas/{{idVenta}}/{{idProducto}}",
+            "body": { "mode": "raw", "raw": "{\n  \"id_empleado\": \"{{cedula}}\",\n  \"id_cliente\": \"52123456\",\n  \"descuento\": 15\n}" }
+          }
+        },
+        {
+          "name": "DELETE venta (no permitido)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/ventas/{{idVenta}}/{{idProducto}}" }
+        }
+      ]
+    },
+    {
+      "name": "Ventas por empleado",
+      "item": [
+        { "name": "Listar acumulados", "request": { "method": "GET", "url": "{{baseUrl}}/api/ventas-por-empleado" } },
+        { "name": "Consultar acumulado", "request": { "method": "GET", "url": "{{baseUrl}}/api/ventas-por-empleado/{{cedula}}" } },
+        {
+          "name": "Crear acumulado",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/ventas-por-empleado",
+            "body": { "mode": "raw", "raw": "{\n  \"id_empleado\": \"{{cedula}}\",\n  \"id_producto\": {{idProducto}},\n  \"cantidad\": 2,\n  \"descuento\": 0\n}" }
+          }
+        },
+        {
+          "name": "Actualizar acumulado",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/ventas-por-empleado/{{cedula}}",
+            "body": { "mode": "raw", "raw": "{\n  \"id_producto\": {{idProducto}},\n  \"cantidad\": 3,\n  \"descuento\": 0\n}" }
+          }
+        },
+        { "name": "Eliminar acumulado", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/ventas-por-empleado/{{cedula}}" } }
+      ]
+    },
+    {
+      "name": "Comisiones",
+      "item": [
+        { "name": "Listar comisiones", "request": { "method": "GET", "url": "{{baseUrl}}/api/comisiones" } },
+        { "name": "Consultar comision", "request": { "method": "GET", "url": "{{baseUrl}}/api/comisiones/{{idComision}}" } },
+        {
+          "name": "Crear comision (sin ID)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/comisiones",
+            "body": { "mode": "raw", "raw": "{\n  \"id_empleado\": \"{{cedula}}\",\n  \"id_venta\": {{idVenta}},\n  \"id_producto\": {{idProducto}}\n}" }
+          }
+        },
+        {
+          "name": "Actualizar comision",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/comisiones/{{idComision}}",
+            "body": { "mode": "raw", "raw": "{\n  \"id_empleado\": \"{{cedula}}\",\n  \"id_venta\": {{idVenta}},\n  \"id_producto\": {{idProducto}}\n}" }
+          }
+        },
+        {
+          "name": "DELETE comision (no permitido)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/comisiones/{{idComision}}" }
+        }
+      ]
+    }
+  ]
+}

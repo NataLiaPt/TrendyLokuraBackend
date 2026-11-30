@@ -1,13 +1,16 @@
 package com.trendylokura.backend;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class TrendyLokuraBackendApplicationTests {
+import com.trendylokura.backend.soporte.PostgresTestBase;
 
-	@Test
-	void contextLoads() {
-	}
+/** El contexto de Spring arranca contra PostgreSQL real. */
+class TrendyLokuraBackendApplicationTests extends PostgresTestBase {
 
+    @Test
+    @DisplayName("contextLoads")
+    void contextLoads() {
+        // Si el contexto no arranca, la prueba falla.
+    }
 }

@@ -1,6 +1,7 @@
 package com.trendylokura.backend.common.error;
 
 import java.sql.SQLException;
+import java.util.stream.Collectors;
 
 import org.postgresql.util.PSQLException;
 import org.postgresql.util.ServerErrorMessage;
@@ -15,18 +16,29 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Traduce todas las excepciones al cuerpo {status, error, constraint} del estándar.
- * Los controllers y services NO atrapan errores de la BD: dejan que lleguen aquí.
+ * Traduce todas las excepciones al cuerpo {status, error, constraint} del
+ * estandar. Los controllers y services NO atrapan errores de la BD: dejan que
+ * lleguen aqui.
  *
- * SQLSTATE de PostgreSQL -> código HTTP:
- *   23514 check_violation        -> 400
- *   23502 not_null_violation     -> 400
- *   22001 string_data_right_truncation (VARCHAR demasiado largo) -> 400
- *   23505 unique_violation (PK o UNIQUE)       -> 409
- *   23503 foreign_key_violation (FK o RESTRICT) -> 409
+ * SQLSTATE de PostgreSQL -> codigo HTTP:
+ *   23514 check_violation                          -> 400
+ *   23502 not_null_violation                       -> 400
+ *   22001 string_data_right_truncation             -> 400
+ *   23505 unique_violation (PK o UNIQUE)           -> 409
+ *   23503 foreign_key_violation:
+ *        en POST/PUT (FK inexistente al escribir)   -> 400
+ *        en DELETE   (RESTRICT bloquea el borrado)  -> 409
+ *   23001 restrict_violation (PostgreSQL 18 separa RESTRICT de NO ACTION)
+ *        solo puede ocurrir al borrar o actualizar  -> 409
+ * El criterio para 23503 es el metodo HTTP y no el texto del detalle, que
+ * cambia con lc_messages (es_CO / en_US) y con la version del servidor.
  */
 @Slf4j
 @RestControllerAdvice
@@ -35,6 +47,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<ApiError> noEncontrado(RecursoNoEncontradoException ex) {
         return responder(HttpStatus.NOT_FOUND, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(SolicitudInvalidaException.class)
+    public ResponseEntity<ApiError> solicitudInvalida(SolicitudInvalidaException ex) {
+        return responder(HttpStatus.BAD_REQUEST, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(ConflictoException.class)
+    public ResponseEntity<ApiError> conflicto(ConflictoException ex) {
+        return responder(HttpStatus.CONFLICT, ex.getMessage(), null);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
@@ -51,15 +73,36 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.BAD_REQUEST, mensaje, null);
     }
 
-    @ExceptionHandler({ HttpMessageNotReadableException.class,
-            MethodArgumentTypeMismatchException.class,
+    /**
+     * JSON ilegible: mal formado, campo desconocido (incluye IDs propios en
+     * POST y PK en PUT) o tipo incompatible.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> cuerpoIlegible(HttpMessageNotReadableException ex) {
+        Throwable causa = ex.getCause();
+        if (causa instanceof UnrecognizedPropertyException desconocido) {
+            return responder(HttpStatus.BAD_REQUEST,
+                    "Campo desconocido: " + desconocido.getPropertyName(), null);
+        }
+        if (causa instanceof JsonMappingException mapeo && !mapeo.getPath().isEmpty()) {
+            String campo = mapeo.getPath().stream()
+                    .map(ref -> ref.getFieldName() != null
+                            ? ref.getFieldName()
+                            : "[" + ref.getIndex() + "]")
+                    .collect(Collectors.joining("."));
+            return responder(HttpStatus.BAD_REQUEST, "Valor inválido en el campo " + campo, null);
+        }
+        return responder(HttpStatus.BAD_REQUEST, "La petición está mal formada", null);
+    }
+
+    @ExceptionHandler({ MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class })
     public ResponseEntity<ApiError> peticionMalFormada(Exception ex) {
         return responder(HttpStatus.BAD_REQUEST, "La petición está mal formada", null);
     }
 
     @ExceptionHandler(DataAccessException.class)
-    public ResponseEntity<ApiError> baseDeDatos(DataAccessException ex) {
+    public ResponseEntity<ApiError> baseDeDatos(DataAccessException ex, HttpServletRequest request) {
         PSQLException pg = buscarPSQLException(ex);
         if (pg == null) {
             log.error("Error de base de datos", ex);
@@ -67,7 +110,6 @@ public class GlobalExceptionHandler {
         }
         ServerErrorMessage sem = pg.getServerErrorMessage();
         String constraint = sem != null ? sem.getConstraint() : null;
-        String detalle = sem != null && sem.getDetail() != null ? sem.getDetail() : "";
 
         return switch (String.valueOf(pg.getSQLState())) {
             case "23514" -> responder(HttpStatus.BAD_REQUEST,
@@ -78,11 +120,14 @@ public class GlobalExceptionHandler {
                     "Un texto supera la longitud permitida", constraint);
             case "23505" -> responder(HttpStatus.CONFLICT,
                     "Ya existe un registro con ese valor", constraint);
-            case "23503" -> responder(HttpStatus.CONFLICT,
-                    esBorradoBloqueado(sem, detalle)
-                            ? "No se puede borrar o modificar: otros registros dependen de este"
-                            : "El registro referenciado no existe",
-                    constraint);
+            case "23503" -> "DELETE".equalsIgnoreCase(request.getMethod())
+                    ? responder(HttpStatus.CONFLICT,
+                            "No se puede borrar: otros registros dependen de este", constraint)
+                    : responder(HttpStatus.BAD_REQUEST,
+                            "El registro referenciado no existe", constraint);
+            // PostgreSQL 18: RESTRICT/NO ACTION reportan un SQLSTATE propio.
+            case "23001" -> responder(HttpStatus.CONFLICT,
+                    "No se puede borrar: otros registros dependen de este", constraint);
             default -> {
                 log.error("Error de base de datos no mapeado", ex);
                 yield responder(HttpStatus.INTERNAL_SERVER_ERROR, "Error de base de datos", constraint);
@@ -92,7 +137,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> inesperado(Exception ex) {
-        // Errores propios de Spring MVC (405, 415, 406...) conservan su código
+        // Errores propios de Spring MVC (405, 415, 406...) conservan su codigo
         if (ex instanceof org.springframework.web.ErrorResponse er) {
             HttpStatus status = HttpStatus.valueOf(er.getStatusCode().value());
             return responder(status, status.getReasonPhrase(), null);
@@ -111,23 +156,6 @@ public class GlobalExceptionHandler {
             }
         }
         return null;
-    }
-
-    /**
-     * Distingue en un 23503 si se intentó borrar/modificar una fila referenciada (RESTRICT)
-     * o si se insertó un valor que no existe en la tabla padre, sin depender del idioma
-     * del servidor (lc_messages). En el caso RESTRICT, el detalle nombra a la tabla hija,
-     * que es la misma que reporta getTable(); en el otro caso nombra a la tabla padre.
-     *   en: Key (id_producto)=(1) is still referenced from table "venta".
-     *   es: La llave (id_producto)=(1) todavía es referida desde la tabla «venta».
-     */
-    private static boolean esBorradoBloqueado(ServerErrorMessage sem, String detalle) {
-        if (detalle.contains("still referenced")) {
-            return true;
-        }
-        String tabla = sem != null ? sem.getTable() : null;
-        return tabla != null
-                && (detalle.contains("\"" + tabla + "\"") || detalle.contains("«" + tabla + "»"));
     }
 
     private static String columna(ServerErrorMessage sem) {
