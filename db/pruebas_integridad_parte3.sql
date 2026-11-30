@@ -1,6 +1,6 @@
 -- Trendy Lokura - Entregable 3, Parte 3: pruebas de integridad
--- Ejecutar sobre la BD con el esquema ya creado (db/nueva/01_esquema.sql)
--- y las secuencias sincronizadas (db/migracion/02_sincronizar_secuencias.sql).
+-- Ejecutar sobre la BD con el esquema ya creado (sql/01_esquema.sql)
+-- y las secuencias sincronizadas (incluidas en sql/03_datos_prueba.sql).
 --
 -- Cada prueba debe fallar con el SQLSTATE indicado. Se ejecutan a mano:
 -- el resultado esperado esta documentado junto a cada sentencia.

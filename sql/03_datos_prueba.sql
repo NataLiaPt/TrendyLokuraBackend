@@ -1,8 +1,9 @@
 -- =====================================================================
--- Trendy Lokura - Datos de prueba (los mismos del Entregable 2)
--- Ejecutar despues de db/nueva/01_esquema.sql, sobre una base desechable.
--- Usa identificadores explicitos, por lo que DESPUES hay que sincronizar
--- las secuencias: db/migracion/02_sincronizar_secuencias.sql
+-- Trendy Lokura - Datos de prueba
+-- Ejecutar despues de sql/01_esquema.sql y sql/02_vistas.sql, sobre una
+-- base desechable. Es autocontenido: al final sincroniza las secuencias
+-- para que los identificadores generados continuen despues de los datos
+-- historicos (no hace falta ningun otro script).
 -- =====================================================================
 
 INSERT INTO sedes (id_sede, nombre) VALUES
@@ -91,3 +92,32 @@ INSERT INTO comisiones (id_comision, id_empleado, id_venta, id_producto) VALUES
 (3, '1060606060', 1003, 4),
 (4, '1010101010', 1005, 1),
 (5, '1030303030', 1006, 6);
+
+-- ---------------------------------------------------------------------
+-- Sincronizacion de secuencias (parte del mismo script para que los datos
+-- de prueba sean autocontenidos y no colisionen con los IDs insertados).
+-- Deja cada secuencia en max(columna) + 1; no reinicia ni borra nada.
+-- ---------------------------------------------------------------------
+DO $$
+DECLARE
+    v_max bigint;
+BEGIN
+    SELECT COALESCE(max(id_sede), 0) + 1 INTO v_max FROM sedes;
+    PERFORM setval(pg_get_serial_sequence('sedes', 'id_sede'), v_max, false);
+
+    SELECT COALESCE(max(id_proveedor), 0) + 1 INTO v_max FROM proveedores;
+    PERFORM setval(pg_get_serial_sequence('proveedores', 'id_proveedor'), v_max, false);
+
+    SELECT COALESCE(max(id_categoria), 0) + 1 INTO v_max FROM categoria;
+    PERFORM setval(pg_get_serial_sequence('categoria', 'id_categoria'), v_max, false);
+
+    SELECT COALESCE(max(id_producto), 0) + 1 INTO v_max FROM productos;
+    PERFORM setval(pg_get_serial_sequence('productos', 'id_producto'), v_max, false);
+
+    SELECT COALESCE(max(id_comision), 0) + 1 INTO v_max FROM comisiones;
+    PERFORM setval(pg_get_serial_sequence('comisiones', 'id_comision'), v_max, false);
+
+    SELECT COALESCE(max(id_venta), 0) + 1 INTO v_max FROM venta;
+    PERFORM setval('seq_venta', v_max, false);
+END
+$$;

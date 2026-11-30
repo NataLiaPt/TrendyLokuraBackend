@@ -12,9 +12,9 @@ services:
       - trendy-lokura-pgdata:/var/lib/postgresql/data
       # Inicializacion reproducible de una base NUEVA, en orden explicito:
       # esquema con IDENTITY -> datos demo -> sincronizacion de secuencias.
-      - ./db/nueva/01_esquema.sql:/docker-entrypoint-initdb.d/01_esquema.sql:ro
-      - ./db/nueva/02_demo.sql:/docker-entrypoint-initdb.d/02_demo.sql:ro
-      - ./db/migracion/02_sincronizar_secuencias.sql:/docker-entrypoint-initdb.d/03_sincronizar_secuencias.sql:ro
+      - ./sql/01_esquema.sql:/docker-entrypoint-initdb.d/01_esquema.sql:ro
+      - ./sql/02_vistas.sql:/docker-entrypoint-initdb.d/02_vistas.sql:ro
+      - ./sql/03_datos_prueba.sql:/docker-entrypoint-initdb.d/03_datos_prueba.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-trendy_lokura}"]
       interval: 5s
