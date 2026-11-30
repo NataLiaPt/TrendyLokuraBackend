@@ -37,6 +37,16 @@ public class ProductoService {
                         "El producto " + idProducto + " no existe"));
     }
 
+    /** Productos sin ninguna venta (subconsulta NOT IN). */
+    public List<Producto> sinVentas() {
+        return repo.sinVentas();
+    }
+
+    /** Productos por encima del precio promedio de su categoria. */
+    public List<Producto> sobrePromedioCategoria() {
+        return repo.sobrePromedioCategoria();
+    }
+
     @Transactional
     public Producto crear(ProductoRequest request) {
         return repo.insertar(request);

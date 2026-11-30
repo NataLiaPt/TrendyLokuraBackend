@@ -37,6 +37,18 @@ public class ProductoController {
         return service.buscar(idProducto);
     }
 
+    /** Productos que nunca se vendieron (subconsulta en el WHERE). */
+    @GetMapping("/sin-ventas")
+    public List<Producto> sinVentas() {
+        return service.sinVentas();
+    }
+
+    /** Productos con precio superior al promedio de su categoria. */
+    @GetMapping("/sobre-promedio-categoria")
+    public List<Producto> sobrePromedioCategoria() {
+        return service.sobrePromedioCategoria();
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Producto crear(@Valid @RequestBody ProductoRequest request) {

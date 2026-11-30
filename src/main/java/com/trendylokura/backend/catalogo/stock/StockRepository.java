@@ -1,7 +1,6 @@
 package com.trendylokura.backend.catalogo.stock;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
@@ -23,6 +22,9 @@ public class StockRepository {
     private final NamedParameterJdbcTemplate jdbc;
 
     private static final RowMapper<Stock> MAPPER = new BeanPropertyRowMapper<>(Stock.class);
+
+    private static final RowMapper<StockBajoRecompra> MAPPER_ALERTA =
+            new BeanPropertyRowMapper<>(StockBajoRecompra.class);
 
     private static final String COLUMNAS = "id_producto, id_sede, cantidad, pto_recompra";
 
@@ -62,12 +64,50 @@ public class StockRepository {
             WHERE id_producto = :id_producto AND id_sede = :id_sede
             """;
 
-    /** Existencias en o por debajo del punto de recompra, agotadas incluidas. */
+    /**
+     * Alerta de reposicion: lee de la vista vista_stock_bajo_recompra, que
+     * combina stock + productos + sedes y calcula la cantidad sugerida.
+     */
     private static final String BAJO_RECOMPRA = """
-            SELECT id_producto, id_sede, cantidad, pto_recompra
-            FROM stock
-            WHERE cantidad <= pto_recompra
+            SELECT id_producto, nombre_producto, id_sede, nombre_sede,
+                   cantidad, pto_recompra, cantidad_sugerida
+            FROM vista_stock_bajo_recompra
             ORDER BY id_producto, id_sede
+            """;
+
+    /**
+     * Descuento atomico: solo resta si hay existencias suficientes. Devuelve 0
+     * cuando no hay fila de stock o la cantidad es insuficiente, y el service
+     * lo traduce a un conflicto.
+     */
+    private static final String DESCONTAR = """
+            UPDATE stock
+            SET cantidad = cantidad - :cantidad
+            WHERE id_producto = :id_producto
+              AND id_sede = :id_sede
+              AND cantidad >= :cantidad
+            """;
+
+    /** Resta en la sede de origen (usado por el traslado entre sedes). */
+    private static final String RESTAR_ORIGEN = """
+            UPDATE stock
+            SET cantidad = cantidad - :cantidad
+            WHERE id_producto = :id_producto
+              AND id_sede = :id_sede_origen
+              AND cantidad >= :cantidad
+            """;
+
+    /**
+     * Suma en la sede de destino; si la pareja producto-sede no existe, crea la
+     * fila copiando el punto de recompra del origen.
+     */
+    private static final String SUMAR_DESTINO = """
+            INSERT INTO stock (id_producto, id_sede, cantidad, pto_recompra)
+            SELECT :id_producto, :id_sede_destino, :cantidad, s.pto_recompra
+              FROM stock s
+             WHERE s.id_producto = :id_producto AND s.id_sede = :id_sede_origen
+            ON CONFLICT (id_producto, id_sede)
+            DO UPDATE SET cantidad = stock.cantidad + EXCLUDED.cantidad
             """;
 
     public List<Stock> listar(FiltroQuery filtros) {
@@ -101,8 +141,31 @@ public class StockRepository {
         return jdbc.update(BORRAR, clave(idProducto, idSede));
     }
 
-    public List<Stock> bajoRecompra() {
-        return jdbc.query(BAJO_RECOMPRA, Map.of(), MAPPER);
+    public List<StockBajoRecompra> bajoRecompra() {
+        return jdbc.query(BAJO_RECOMPRA, new MapSqlParameterSource(), MAPPER_ALERTA);
+    }
+
+    public int descontar(Integer idProducto, Integer idSede, int cantidad) {
+        return jdbc.update(DESCONTAR, new MapSqlParameterSource()
+                .addValue("id_producto", idProducto)
+                .addValue("id_sede", idSede)
+                .addValue("cantidad", cantidad));
+    }
+
+    public int restarOrigen(Integer idProducto, Integer idSedeOrigen, int cantidad) {
+        return jdbc.update(RESTAR_ORIGEN, new MapSqlParameterSource()
+                .addValue("id_producto", idProducto)
+                .addValue("id_sede_origen", idSedeOrigen)
+                .addValue("cantidad", cantidad));
+    }
+
+    public void sumarDestino(Integer idProducto, Integer idSedeOrigen, Integer idSedeDestino,
+                             int cantidad) {
+        jdbc.update(SUMAR_DESTINO, new MapSqlParameterSource()
+                .addValue("id_producto", idProducto)
+                .addValue("id_sede_origen", idSedeOrigen)
+                .addValue("id_sede_destino", idSedeDestino)
+                .addValue("cantidad", cantidad));
     }
 
     private static MapSqlParameterSource clave(Integer idProducto, Integer idSede) {

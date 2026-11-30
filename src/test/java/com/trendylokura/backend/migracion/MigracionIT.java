@@ -27,7 +27,8 @@ class MigracionIT extends PostgresTestBase {
     private static final Path MIGRACION = Path.of("db", "migracion", "01_identidades.sql");
     private static final Path SINCRONIZACION =
             Path.of("db", "migracion", "02_sincronizar_secuencias.sql");
-    private static final Path ESQUEMA_NUEVO = Path.of("db", "nueva", "01_esquema.sql");
+    private static final Path ESQUEMA_NUEVO = Path.of("sql", "01_esquema.sql");
+    private static final Path VISTAS = Path.of("sql", "02_vistas.sql");
 
     @Test
     @DisplayName("Consolidado + migración: datos, IDs históricos y FK intactos")
@@ -75,11 +76,13 @@ class MigracionIT extends PostgresTestBase {
             ejecutar(cn, CONSOLIDADO);
             ejecutar(cn, MIGRACION);
             ejecutar(cn, SINCRONIZACION);
+            ejecutar(cn, VISTAS);
 
             try (Statement st = cn.createStatement()) {
                 st.execute("SET search_path TO mig_nueva");
             }
             ejecutar(cn, ESQUEMA_NUEVO);
+            ejecutar(cn, VISTAS);
 
             assertThat(contar(cn, """
                     SELECT count(*) FROM (

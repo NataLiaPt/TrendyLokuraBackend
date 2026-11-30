@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.trendylokura.backend.catalogo.stock.dto.StockActualizacionRequest;
 import com.trendylokura.backend.catalogo.stock.dto.StockRequest;
+import com.trendylokura.backend.catalogo.stock.dto.TrasladoRequest;
+import com.trendylokura.backend.catalogo.stock.dto.TrasladoResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,11 +37,19 @@ public class StockController {
 
     /**
      * Ruta fija declarada antes que las de variable: devuelve las existencias
-     * en o por debajo de su punto de recompra (incluye las agotadas).
+     * en o por debajo de su punto de recompra (incluye las agotadas) con la
+     * cantidad sugerida a pedir. Lee de la vista vista_stock_bajo_recompra.
      */
     @GetMapping("/bajo-recompra")
-    public List<Stock> bajoRecompra() {
+    public List<StockBajoRecompra> bajoRecompra() {
         return service.bajoRecompra();
+    }
+
+    /** Traslado atomico de existencias entre dos sedes. */
+    @PostMapping("/traslado")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TrasladoResponse trasladar(@Valid @RequestBody TrasladoRequest request) {
+        return service.trasladar(request);
     }
 
     @GetMapping("/{id_producto}/{id_sede}")

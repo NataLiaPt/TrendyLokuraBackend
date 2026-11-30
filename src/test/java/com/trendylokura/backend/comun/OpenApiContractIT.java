@@ -25,9 +25,12 @@ class OpenApiContractIT extends PostgresTestBase {
             "/api/categorias",
             "/api/categorias/{id_categoria}",
             "/api/productos",
+            "/api/productos/sin-ventas",
+            "/api/productos/sobre-promedio-categoria",
             "/api/productos/{id_producto}",
             "/api/stock",
             "/api/stock/bajo-recompra",
+            "/api/stock/traslado",
             "/api/stock/{id_producto}/{id_sede}",
             "/api/ventas",
             "/api/ventas/{id_venta}",
@@ -35,7 +38,8 @@ class OpenApiContractIT extends PostgresTestBase {
             "/api/ventas-por-empleado",
             "/api/ventas-por-empleado/{id_empleado}",
             "/api/comisiones",
-            "/api/comisiones/{id_comision}");
+            "/api/comisiones/{id_comision}",
+            "/api/reportes/ventas-por-sede");
 
     @Test
     @DisplayName("/v3/api-docs publica todas las rutas aprobadas")

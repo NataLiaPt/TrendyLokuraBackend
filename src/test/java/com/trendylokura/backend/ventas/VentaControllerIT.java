@@ -36,6 +36,9 @@ class VentaControllerIT extends PostgresTestBase {
         prod1 = nuevoProducto("Producto 1", cat, prov, idSede, "1000");
         prod2 = nuevoProducto("Producto 2", cat, prov, idSede, "2000");
         prod3 = nuevoProducto("Producto 3", cat, prov, idSede, "3000");
+        nuevoStock(prod1, idSede, 50, 5);
+        nuevoStock(prod2, idSede, 50, 5);
+        nuevoStock(prod3, idSede, 50, 5);
     }
 
     @Test
@@ -206,8 +209,7 @@ class VentaControllerIT extends PostgresTestBase {
 
     @Test
     @DisplayName("Venta inexistente y línea inexistente: 404")
-    void consultasInexistentes() throws Exception {
-        mockMvc.perform(get("/api/ventas/{id}", 4242))
+    void consultasInexistentes() throws Exception {        mockMvc.perform(get("/api/ventas/{id}", 4242))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("La venta 4242 no existe"));
 
@@ -236,5 +238,49 @@ class VentaControllerIT extends PostgresTestBase {
                                 "id_producto", prod2))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.constraint").value(nullValue()));
+    }
+
+    @Test
+    @DisplayName("Registrar la venta descuenta el stock de la sede del empleado")
+    void ventaDescuentaStock() throws Exception {
+        mockMvc.perform(post("/api/ventas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of(
+                                "id_empleado", cedula,
+                                "id_cliente", "52123456",
+                                "lineas", List.of(
+                                        Map.of("id_producto", prod1),
+                                        Map.of("id_producto", prod2))))))
+                .andExpect(status().isCreated());
+
+        Integer cantidad = jdbc.queryForObject("""
+                SELECT cantidad FROM stock WHERE id_producto = ? AND id_sede = ?
+                """, Integer.class, prod1, idSede);
+        assertThat(cantidad).isEqualTo(49);
+    }
+
+    @Test
+    @DisplayName("Sin existencias: 409 y no se persiste la venta ni el descuento")
+    void ventaSinStockNoPersiste() throws Exception {
+        jdbc.update("UPDATE stock SET cantidad = 0 WHERE id_producto = ? AND id_sede = ?",
+                prod3, idSede);
+
+        mockMvc.perform(post("/api/ventas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of(
+                                "id_empleado", cedula,
+                                "id_cliente", "52123456",
+                                "lineas", List.of(
+                                        Map.of("id_producto", prod1),
+                                        Map.of("id_producto", prod3))))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error")
+                        .value("No hay stock suficiente del producto " + prod3
+                                + " en la sede " + idSede));
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM venta", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("""
+                SELECT cantidad FROM stock WHERE id_producto = ? AND id_sede = ?
+                """, Integer.class, prod1, idSede)).isEqualTo(50);
     }
 }

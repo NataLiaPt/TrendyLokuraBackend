@@ -58,6 +58,30 @@ public class ProductoRepository {
             DELETE FROM productos WHERE id_producto = :id_producto
             """;
 
+    /**
+     * Subconsulta (R3): productos que nunca aparecieron en una venta.
+     * Se usa NOT IN contra la tabla venta; sirve para detectar catalogo muerto.
+     */
+    private static final String SIN_VENTAS = """
+            SELECT id_producto, nombre, id_categoria, id_proveedor, id_sede, precio
+            FROM productos
+            WHERE id_producto NOT IN (SELECT id_producto FROM venta)
+            ORDER BY id_producto
+            """;
+
+    /**
+     * Subconsulta correlacionada (R3): productos cuyo precio supera el promedio
+     * de su propia categoria. La subconsulta se evalua por fila contra productos.
+     */
+    private static final String SOBRE_PROMEDIO_CATEGORIA = """
+            SELECT p.id_producto, p.nombre, p.id_categoria, p.id_proveedor, p.id_sede, p.precio
+            FROM productos p
+            WHERE p.precio > (SELECT AVG(p2.precio)
+                                FROM productos p2
+                               WHERE p2.id_categoria = p.id_categoria)
+            ORDER BY p.id_categoria, p.id_producto
+            """;
+
     public List<Producto> listar(FiltroQuery filtros) {
         String sql = LISTAR + filtros.sql() + " ORDER BY id_producto";
         return jdbc.query(sql, filtros.parametros(), MAPPER);
@@ -80,6 +104,14 @@ public class ProductoRepository {
 
     public int borrar(Integer idProducto) {
         return jdbc.update(BORRAR, new MapSqlParameterSource("id_producto", idProducto));
+    }
+
+    public List<Producto> sinVentas() {
+        return jdbc.query(SIN_VENTAS, new MapSqlParameterSource(), MAPPER);
+    }
+
+    public List<Producto> sobrePromedioCategoria() {
+        return jdbc.query(SOBRE_PROMEDIO_CATEGORIA, new MapSqlParameterSource(), MAPPER);
     }
 
     private static MapSqlParameterSource parametros(Integer idProducto, ProductoRequest request) {

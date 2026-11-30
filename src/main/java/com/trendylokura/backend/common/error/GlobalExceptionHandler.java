@@ -54,6 +54,11 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.BAD_REQUEST, ex.getMessage(), null);
     }
 
+    @ExceptionHandler(ConflictoException.class)
+    public ResponseEntity<ApiError> conflicto(ConflictoException ex) {
+        return responder(HttpStatus.CONFLICT, ex.getMessage(), null);
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiError> rutaNoExiste(NoResourceFoundException ex) {
         return responder(HttpStatus.NOT_FOUND, "La ruta no existe", null);

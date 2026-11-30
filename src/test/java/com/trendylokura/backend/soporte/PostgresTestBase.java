@@ -179,10 +179,12 @@ public abstract class PostgresTestBase {
 
     private static void crearEsquemaSiHaceFalta() {
         try (Connection conexion = DriverManager.getConnection(URL, USUARIO, CLAVE)) {
-            boolean existe = consultarSedes(conexion);
-            if (!existe) {
-                ejecutar(conexion, Path.of("db", "nueva", "01_esquema.sql"));
+            if (!consultarSedes(conexion)) {
+                ejecutar(conexion, Path.of("sql", "01_esquema.sql"));
             }
+            // Idempotente (CREATE OR REPLACE): asegura las vistas en cualquier
+            // base de pruebas, nueva o reutilizada.
+            ejecutar(conexion, Path.of("sql", "02_vistas.sql"));
         } catch (Exception ex) {
             throw new IllegalStateException(
                     "No se pudo preparar el esquema de pruebas en " + URL, ex);

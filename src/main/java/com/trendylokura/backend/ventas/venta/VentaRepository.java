@@ -30,6 +30,11 @@ public class VentaRepository {
     /** Un solo identificador por operacion de venta (nunca por linea). */
     private static final String SIGUIENTE_ID = "SELECT nextval('seq_venta')";
 
+    /** Sede del empleado que registra la venta: de ahi se descuenta el stock. */
+    private static final String SEDE_EMPLEADO = """
+            SELECT id_sede FROM empleados WHERE cedula = :cedula
+            """;
+
     private static final String LISTAR = """
             SELECT id_venta, id_producto, id_empleado, id_cliente, descuento
             FROM venta
@@ -70,6 +75,12 @@ public class VentaRepository {
 
     public Integer siguienteIdVenta() {
         return jdbc.queryForObject(SIGUIENTE_ID, Map.of(), Integer.class);
+    }
+
+    public Optional<Integer> buscarSedeEmpleado(String cedula) {
+        return jdbc.query(SEDE_EMPLEADO, new MapSqlParameterSource("cedula", cedula),
+                        (rs, fila) -> rs.getInt(1))
+                .stream().findFirst();
     }
 
     public List<Venta> listar(FiltroQuery filtros) {

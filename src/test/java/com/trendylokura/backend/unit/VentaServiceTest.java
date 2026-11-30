@@ -3,6 +3,7 @@ package com.trendylokura.backend.unit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.trendylokura.backend.common.error.SolicitudInvalidaException;
+import com.trendylokura.backend.catalogo.stock.StockRepository;
 import com.trendylokura.backend.ventas.venta.Venta;
 import com.trendylokura.backend.ventas.venta.VentaRepository;
 import com.trendylokura.backend.ventas.venta.VentaService;
@@ -33,8 +36,17 @@ class VentaServiceTest {
     @Mock
     private VentaRepository repo;
 
+    @Mock
+    private StockRepository stockRepository;
+
     @InjectMocks
     private VentaService service;
+
+    /** Prepara la sede del empleado y descuentos de stock exitosos. */
+    private void escenarioConStock() {
+        when(repo.buscarSedeEmpleado("1234567890")).thenReturn(Optional.of(1));
+        when(stockRepository.descontar(anyInt(), eq(1), eq(1))).thenReturn(1);
+    }
 
     @Test
     @DisplayName("Multilínea: un solo nextval y un único id_venta para todas las líneas")
@@ -42,6 +54,7 @@ class VentaServiceTest {
         VentaRequest request = base();
         request.setLineas(List.of(linea(1), linea(2), linea(3)));
 
+        escenarioConStock();
         when(repo.siguienteIdVenta()).thenReturn(500);
         when(repo.listarPorVenta(500)).thenReturn(List.of(
                 new Venta(500, 1, "1234567890", "52123456", BigDecimal.ZERO),
@@ -62,6 +75,7 @@ class VentaServiceTest {
         VentaRequest request = base();
         request.setIdProducto(7);
 
+        escenarioConStock();
         when(repo.siguienteIdVenta()).thenReturn(501);
         when(repo.listarPorVenta(501)).thenReturn(List.of(
                 new Venta(501, 7, "1234567890", "52123456", BigDecimal.ZERO)));

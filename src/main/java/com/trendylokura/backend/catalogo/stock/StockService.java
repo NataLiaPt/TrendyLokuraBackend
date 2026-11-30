@@ -8,6 +8,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.trendylokura.backend.catalogo.stock.dto.StockActualizacionRequest;
 import com.trendylokura.backend.catalogo.stock.dto.StockRequest;
+import com.trendylokura.backend.catalogo.stock.dto.TrasladoRequest;
+import com.trendylokura.backend.catalogo.stock.dto.TrasladoResponse;
+import com.trendylokura.backend.common.error.ConflictoException;
 import com.trendylokura.backend.common.error.RecursoNoEncontradoException;
 import com.trendylokura.backend.common.error.SolicitudInvalidaException;
 import com.trendylokura.backend.common.query.FiltroQuery;
@@ -37,7 +40,8 @@ public class StockService {
                         "No hay stock del producto " + idProducto + " en la sede " + idSede));
     }
 
-    public List<Stock> bajoRecompra() {
+    /** Alertas de reposicion calculadas por la vista, con cantidad sugerida. */
+    public List<StockBajoRecompra> bajoRecompra() {
         return repo.bajoRecompra();
     }
 
@@ -64,5 +68,29 @@ public class StockService {
             throw new RecursoNoEncontradoException(
                     "No hay stock del producto " + idProducto + " en la sede " + idSede);
         }
+    }
+
+    /**
+     * Traslado de existencias entre sedes, atomico: si el origen no tiene
+     * suficientes unidades no se modifica ninguna fila.
+     */
+    @Transactional
+    public TrasladoResponse trasladar(TrasladoRequest request) {
+        if (request.getIdSedeOrigen().equals(request.getIdSedeDestino())) {
+            throw new SolicitudInvalidaException(
+                    "La sede de origen y la de destino deben ser diferentes");
+        }
+        int restadas = repo.restarOrigen(request.getIdProducto(), request.getIdSedeOrigen(),
+                request.getCantidad());
+        if (restadas == 0) {
+            throw new ConflictoException("No hay existencias suficientes del producto "
+                    + request.getIdProducto() + " en la sede " + request.getIdSedeOrigen());
+        }
+        repo.sumarDestino(request.getIdProducto(), request.getIdSedeOrigen(),
+                request.getIdSedeDestino(), request.getCantidad());
+
+        Stock origen = buscar(request.getIdProducto(), request.getIdSedeOrigen());
+        Stock destino = buscar(request.getIdProducto(), request.getIdSedeDestino());
+        return new TrasladoResponse(origen, destino);
     }
 }

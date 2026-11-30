@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.trendylokura.backend.common.error.RecursoNoEncontradoException;
+import com.trendylokura.backend.common.error.ConflictoException;
 import com.trendylokura.backend.common.error.SolicitudInvalidaException;
 import com.trendylokura.backend.common.query.FiltroQuery;
 import com.trendylokura.backend.common.query.TipoFiltro;
@@ -14,6 +15,8 @@ import com.trendylokura.backend.ventas.venta.dto.LineaVentaActualizacionRequest;
 import com.trendylokura.backend.ventas.venta.dto.LineaVentaRequest;
 import com.trendylokura.backend.ventas.venta.dto.VentaRequest;
 import com.trendylokura.backend.ventas.venta.dto.VentaResponse;
+
+import com.trendylokura.backend.catalogo.stock.StockRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -29,6 +32,7 @@ public class VentaService {
             "descuento", TipoFiltro.DECIMAL);
 
     private final VentaRepository repo;
+    private final StockRepository stockRepository;
 
     public List<Venta> listar(Map<String, String> filtros) {
         return repo.listar(FiltroQuery.de(filtros, FILTROS));
@@ -51,15 +55,23 @@ public class VentaService {
 
     /**
      * Registra una venta completa en una sola transacción: obtiene un único
-     * id_venta y lo reutiliza en todas las líneas. Si una línea falla, no se
-     * persiste ninguna.
+     * id_venta, lo reutiliza en todas las líneas y descuenta el inventario de
+     * la sede del empleado. Si una línea falla o no hay existencias, no se
+     * persiste nada (ni venta ni descuento).
      */
     @Transactional
     public VentaResponse crear(VentaRequest request) {
         List<LineaVentaRequest> lineas = normalizar(request);
+        Integer idSede = repo.buscarSedeEmpleado(request.getIdEmpleado())
+                .orElseThrow(() -> new SolicitudInvalidaException(
+                        "El empleado " + request.getIdEmpleado() + " no existe"));
         Integer idVenta = repo.siguienteIdVenta();
         for (LineaVentaRequest linea : lineas) {
             repo.insertarLinea(idVenta, request.getIdEmpleado(), request.getIdCliente(), linea);
+            if (stockRepository.descontar(linea.getIdProducto(), idSede, 1) == 0) {
+                throw new ConflictoException("No hay stock suficiente del producto "
+                        + linea.getIdProducto() + " en la sede " + idSede);
+            }
         }
         return buscarVenta(idVenta);
     }
