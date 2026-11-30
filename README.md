@@ -3,10 +3,6 @@
 Backend REST de Trendy Lokura (proyecto de Bases de Datos, Universidad Distrital).
 Java 21 · Spring Boot 3.5.7 · Spring JDBC · PostgreSQL 17 · Maven Wrapper.
 
-Este repositorio contiene **solo backend**. El frontend lo desarrolla otro integrante
-a partir del contrato descrito en [`docs/API_Contrato_v3.md`](docs/API_Contrato_v3.md)
-y de Swagger UI.
-
 ---
 
 ## 1. Requisitos
