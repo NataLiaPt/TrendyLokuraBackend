@@ -211,3 +211,58 @@ Correcciones necesarias para llegar al verde:
    de contrato se cubre con `OpenApiContractIT` y el snapshot generado.
 5. **`ventas_por_empleado`**: el modelo admite una sola fila por empleado y ningún
    trigger la mantiene. Se documentó como limitación; no se inventó lógica.
+
+---
+
+## 7. Corrección según los lineamientos del proyecto final
+
+Fecha: 2026-11-30 (entrega del proyecto final).
+
+Se revisó `BD_ProyectoFinal_lineamientos.docx` y se cerraron las brechas que valían
+puntos.
+
+### 7.1 Requisitos cubiertos en esta iteración
+
+| Requisito | Antes | Ahora |
+|---|---|---|
+| R3 · ≥2 endpoints con subconsulta | ❌ | ✅ `GET /api/productos/sin-ventas` (NOT IN) y `GET /api/productos/sobre-promedio-categoria` (correlacionada con AVG) |
+| R4 · ≥2 vistas usadas por la API | ❌ | ✅ `vista_stock_bajo_recompra` y `vista_ventas_por_sede` en `sql/02_vistas.sql`, consumidas por `GET /api/stock/bajo-recompra` y `GET /api/reportes/ventas-por-sede` |
+| R5 · ≥5 funcionalidades de negocio | 🟡 | ✅ venta con descuento de stock, traslado entre sedes, alerta de reposición con cantidad sugerida, reporte por sede y detección de catálogo sin rotación |
+| R6 · interfaz | ❌ | ✅ cliente de consola `cliente/consulta_api.py` (solo biblioteca estándar) |
+| 3.1 · carpeta `/sql/` | 🟡 (`db/nueva`) | ✅ `sql/01_esquema.sql`, `sql/02_vistas.sql`, `sql/03_datos_prueba.sql` |
+| 3.2 · README con integrantes, ER y R5 | 🟡 | ✅ secciones agregadas (integrantes pendiente de nombres reales) |
+| 3.3 · comentarios en SQL de vistas y subconsultas | ❌ | ✅ comentarios en `sql/02_vistas.sql` y `ProductoRepository` |
+| Parte 1 · documento 1.1–1.7 | ❌ | ✅ `docs/Proyecto_Final_Documentacion.md` + `.docx` |
+| Parte 4 · guion de sustentación | ❌ | ✅ `docs/Guion_Sustentacion.md` |
+
+### 7.2 Cambios de comportamiento
+
+- `POST /api/ventas` **descuenta una unidad por línea** del stock de la sede del
+  empleado. Sin existencias → **409** y rollback total (ni venta ni descuento).
+- `POST /api/stock/traslado`: operación nueva, atómica.
+- `GET /api/stock/bajo-recompra` devuelve ahora `nombre_producto`, `nombre_sede` y
+  `cantidad_sugerida` (lee de la vista).
+
+### 7.3 Verificación ejecutada
+
+```
+mvnw.cmd -B test   (TEST_DB_URL -> PostgreSQL 18.6 local)
+Tests run: 93, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Prueba end-to-end contra la aplicación arrancada:
+
+```
+VENTA 201 -> id_venta=1
+STOCK TRAS LA VENTA -> 9 (esperado 9)
+VENTA SIN STOCK -> 409 : No hay stock suficiente del producto 3 en la sede 3
+STOCK TRAS EL FALLO -> 9 (sin cambios: rollback)
+TRASLADO -> 201 origen=5 destino=4
+BAJO RECOMPRA -> 200 filas=3
+SIN VENTAS -> 200 ids=1,3
+SOBRE PROMEDIO -> 200 ids=3
+REPORTE -> 200 sede=Sede E2E Uno ventas=1 lineas=1
+OPENAPI -> 200, 24 rutas
+SWAGGER-UI -> 200
+```

@@ -416,6 +416,9 @@ cuando haya conflicto.
   y también el cuerpo de una sola línea del PDF v2.0 (`id_producto`, `descuento`).
 - Responde un envelope `{id_venta, id_empleado, id_cliente, lineas[]}`.
 - Todo se persiste en una transacción: si una línea falla, no queda ninguna.
+- **Descuenta una unidad por línea del stock de la sede del empleado**
+  (`empleados.id_sede`). Sin existencias suficientes responde **409** y no persiste
+  nada. La venta no guarda la sede: se deriva del empleado.
 - Se agrega `GET /api/ventas/{id_venta}` (venta completa) y se conserva
   `GET /api/ventas/{id_venta}/{id_producto}`.
 
@@ -437,6 +440,24 @@ cuando haya conflicto.
 
 ### 11.6 Fuera de alcance (sin cambios)
 
-Clientes, autenticación, roles, cálculo de comisiones, descuento automático de
-stock, precios históricos, fechas de venta y cantidad por línea: no existen en el
-modelo y no se implementan.
+Clientes, autenticación, roles, cálculo de comisiones, precios históricos, fechas de
+venta y cantidad por línea: no existen en el modelo y no se implementan.
+
+### 11.7 Requerimientos del proyecto final (R3, R4, R5)
+
+- **R3 — subconsultas:** `GET /api/productos/sin-ventas` (`NOT IN (SELECT ...)`) y
+  `GET /api/productos/sobre-promedio-categoria` (subconsulta correlacionada con
+  `AVG`). SQL comentado en `ProductoRepository`.
+- **R4 — vistas:** `vista_stock_bajo_recompra` y `vista_ventas_por_sede`, definidas y
+  comentadas en `sql/02_vistas.sql`; los endpoints leen de la vista:
+  `GET /api/stock/bajo-recompra` y `GET /api/reportes/ventas-por-sede`.
+- **R5 — funcionalidades de negocio:**
+  1. venta con descuento de inventario (transaccional),
+  2. traslado de existencias entre sedes (`POST /api/stock/traslado`),
+  3. alerta de reposición con cantidad sugerida,
+  4. reporte comercial por sede,
+  5. detección de catálogo sin rotación y precios atípicos.
+- **R6 — interfaz:** cliente de consola `cliente/consulta_api.py` (solo biblioteca
+  estándar), que lista productos, registra una venta y muestra el error de la API.
+- La carpeta `sql/` es la fuente canónica del esquema (tablas, vistas y datos); `db/`
+  conserva el DDL histórico y las migraciones para bases existentes.

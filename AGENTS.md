@@ -7,9 +7,10 @@ decisiones aprobadas que un asistente debe respetar.
 ## Antes de escribir código
 
 1. Lee `spec.md` completo.
-2. Lee `db/nueva/01_esquema.sql` (esquema vigente con identificadores
-   autogenerados). `db/trendy_lokura_ddl_consolidado.sql` queda como
-   referencia histórica del Entregable 3 y **no se usa para crear bases**.
+2. Lee `sql/01_esquema.sql` (esquema vigente con identificadores autogenerados) y
+   `sql/02_vistas.sql` (vistas usadas por la API).
+   `db/trendy_lokura_ddl_consolidado.sql` queda como referencia histórica del
+   Entregable 3 y **no se usa para crear bases**.
 3. Revisa `IMPLEMENTATION_PROGRESS.md` para conocer el estado real.
 
 ## Reglas que no se negocian
@@ -41,8 +42,14 @@ decisiones aprobadas que un asistente debe respetar.
 - **Omitido vs null**: en columnas con DEFAULT (`stock.cantidad`,
   `venta.descuento`, `ventas_por_empleado.descuento`) omitir aplica el DEFAULT
   y enviar `null` explícito devuelve 400.
-- **Migraciones**: scripts SQL versionados en `db/nueva` y `db/migracion`.
-  Sin Flyway ni Liquibase. `spring.sql.init` permanece en `never`.
+- **Migraciones**: scripts SQL versionados en `sql/` (esquema, vistas y datos) y
+  `db/migracion/` (bases existentes). Sin Flyway ni Liquibase.
+  `spring.sql.init` permanece en `never`.
+- **Reglas de negocio del proyecto final**: la venta descuenta stock de la sede del
+  empleado y hace rollback total si falta; existe traslado de stock entre sedes; hay
+  dos subconsultas (`/api/productos/sin-ventas`, `/api/productos/sobre-promedio-categoria`)
+  y dos vistas (`vista_stock_bajo_recompra`, `vista_ventas_por_sede`) consumidas por
+  endpoints. No romperlas sin actualizar `sql/02_vistas.sql`.
 
 ## Pruebas
 

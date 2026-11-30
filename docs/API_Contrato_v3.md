@@ -215,7 +215,10 @@ Reglas:
 - No se puede mezclar `lineas` con `id_producto` → 400.
 - Si una línea falla, **no se persiste ninguna**.
 - Producto repetido dentro de la misma venta → 409 `pk_venta`.
-- No descuenta stock ni calcula comisiones (no está en el modelo).
+- **La venta descuenta una unidad por línea** del stock de la **sede del empleado**.
+  Si no hay existencias suficientes → **409** con
+  `No hay stock suficiente del producto X en la sede Y` y no se guarda nada.
+- No calcula comisiones (no está en el modelo).
 
 | Endpoint | Descripción |
 |---|---|
@@ -262,3 +265,69 @@ Ningún trigger lo actualiza; el cliente decide cuándo reemplazarlo.
 
 Orígenes permitidos por variable de entorno `CORS_ALLOWED_ORIGINS`
 (por defecto `http://localhost:5173,http://localhost:3000`). Nunca `*`.
+
+---
+
+## 7. Reportes y operaciones de negocio adicionales
+
+Agregados para cumplir los requerimientos R3, R4 y R5 del proyecto final.
+
+### 7.1 Productos
+
+| Endpoint | Descripción |
+|---|---|
+| `GET /api/productos/sin-ventas` | Productos que nunca aparecieron en una venta (subconsulta `NOT IN`). Devuelve `[Producto]` |
+| `GET /api/productos/sobre-promedio-categoria` | Productos con precio superior al promedio de su categoría (subconsulta correlacionada). Devuelve `[Producto]` |
+
+### 7.2 Stock
+
+`GET /api/stock/bajo-recompra` ahora lee de la vista `vista_stock_bajo_recompra` y
+devuelve campos adicionales:
+
+```json
+[
+  {
+    "id_producto": 2,
+    "nombre_producto": "Labial líquido Nude",
+    "id_sede": 2,
+    "nombre_sede": "Trendy Lokura Unicentro - Bogotá",
+    "cantidad": 8,
+    "pto_recompra": 10,
+    "cantidad_sugerida": 2
+  }
+]
+```
+
+`POST /api/stock/traslado` — mueve existencias entre sedes de forma atómica:
+
+```json
+{ "id_producto": 1, "id_sede_origen": 1, "id_sede_destino": 2, "cantidad": 5 }
+```
+
+```json
+201 Created
+{
+  "origen":  { "id_producto": 1, "id_sede": 1, "cantidad": 35, "pto_recompra": 10 },
+  "destino": { "id_producto": 1, "id_sede": 2, "cantidad": 30, "pto_recompra": 10 }
+}
+```
+
+Errores: 400 si origen y destino coinciden; **409** si el origen no tiene existencias
+suficientes (no se modifica ninguna fila).
+
+### 7.3 Reportes
+
+`GET /api/reportes/ventas-por-sede` — lee de la vista `vista_ventas_por_sede`:
+
+```json
+[
+  {
+    "id_sede": 1,
+    "nombre_sede": "Trendy Lokura Chapinero - Bogotá",
+    "ventas": 2,
+    "lineas_vendidas": 3,
+    "empleados": 2,
+    "descuento_promedio": 5.00
+  }
+]
+```
