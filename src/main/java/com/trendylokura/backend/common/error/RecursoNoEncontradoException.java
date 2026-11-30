@@ -6,6 +6,7 @@ package com.trendylokura.backend.common.error;
  */
 public class RecursoNoEncontradoException extends RuntimeException {
 
+    /** Crea la excepcion de recurso no encontrado con el mensaje de detalle. */
     public RecursoNoEncontradoException(String mensaje) {
         super(mensaje);
     }

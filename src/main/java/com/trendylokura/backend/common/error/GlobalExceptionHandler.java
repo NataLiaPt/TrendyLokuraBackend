@@ -44,26 +44,31 @@ import lombok.extern.slf4j.Slf4j;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /** Responde HTTP 404 cuando el recurso solicitado no existe. */
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<ApiError> noEncontrado(RecursoNoEncontradoException ex) {
         return responder(HttpStatus.NOT_FOUND, ex.getMessage(), null);
     }
 
+    /** Responde HTTP 400 cuando la solicitud incumple una regla de negocio o contrato. */
     @ExceptionHandler(SolicitudInvalidaException.class)
     public ResponseEntity<ApiError> solicitudInvalida(SolicitudInvalidaException ex) {
         return responder(HttpStatus.BAD_REQUEST, ex.getMessage(), null);
     }
 
+    /** Responde HTTP 409 cuando la operacion entra en conflicto con el estado actual. */
     @ExceptionHandler(ConflictoException.class)
     public ResponseEntity<ApiError> conflicto(ConflictoException ex) {
         return responder(HttpStatus.CONFLICT, ex.getMessage(), null);
     }
 
+    /** Responde HTTP 404 cuando se consulta una ruta inexistente en la aplicacion. */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiError> rutaNoExiste(NoResourceFoundException ex) {
         return responder(HttpStatus.NOT_FOUND, "La ruta no existe", null);
     }
 
+    /** Responde HTTP 400 con el primer error de Bean Validation encontrado en el cuerpo. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> validacion(MethodArgumentNotValidException ex) {
         String mensaje = ex.getBindingResult().getFieldErrors().stream()
@@ -95,12 +100,14 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.BAD_REQUEST, "La petición está mal formada", null);
     }
 
+    /** Responde HTTP 400 cuando faltan parametros requeridos o su tipo no coincide. */
     @ExceptionHandler({ MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class })
     public ResponseEntity<ApiError> peticionMalFormada(Exception ex) {
         return responder(HttpStatus.BAD_REQUEST, "La petición está mal formada", null);
     }
 
+    /** Traduce excepciones de acceso a datos y SQLSTATE de PostgreSQL al codigo HTTP adecuado. */
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<ApiError> baseDeDatos(DataAccessException ex, HttpServletRequest request) {
         PSQLException pg = buscarPSQLException(ex);
@@ -135,6 +142,7 @@ public class GlobalExceptionHandler {
         };
     }
 
+    /** Maneja errores de Spring MVC y cualquier excepcion no controlada como HTTP 500. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> inesperado(Exception ex) {
         // Errores propios de Spring MVC (405, 415, 406...) conservan su codigo
@@ -146,6 +154,7 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor", null);
     }
 
+    /** Recorre la cadena de causas de una excepcion hasta encontrar la PSQLException original. */
     private static PSQLException buscarPSQLException(Throwable ex) {
         for (Throwable t = ex; t != null; t = t.getCause()) {
             if (t instanceof PSQLException pg) {
@@ -158,10 +167,12 @@ public class GlobalExceptionHandler {
         return null;
     }
 
+    /** Formatea el nombre de la columna involucrada en el error de PostgreSQL si esta disponible. */
     private static String columna(ServerErrorMessage sem) {
         return sem != null && sem.getColumn() != null ? " (" + sem.getColumn() + ")" : "";
     }
 
+    /** Construye la respuesta HTTP estandarizada con un cuerpo ApiError. */
     private static ResponseEntity<ApiError> responder(HttpStatus status, String mensaje, String constraint) {
         return ResponseEntity.status(status).body(new ApiError(status.value(), mensaje, constraint));
     }

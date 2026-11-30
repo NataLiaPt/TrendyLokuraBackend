@@ -23,6 +23,7 @@ import com.trendylokura.backend.catalogo.stock.dto.TrasladoResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+/** Controlador REST para la gestión del inventario por sede. */
 @RestController
 @RequestMapping("/api/stock")
 @RequiredArgsConstructor
@@ -30,6 +31,7 @@ public class StockController {
 
     private final StockService service;
 
+    /** Lista los registros de stock según los filtros recibidos. */
     @GetMapping
     public List<Stock> listar(@RequestParam Map<String, String> filtros) {
         return service.listar(filtros);
@@ -52,18 +54,21 @@ public class StockController {
         return service.trasladar(request);
     }
 
+    /** Busca el stock de un producto en una sede específica. */
     @GetMapping("/{id_producto}/{id_sede}")
     public Stock buscar(@PathVariable("id_producto") Integer idProducto,
                         @PathVariable("id_sede") Integer idSede) {
         return service.buscar(idProducto, idSede);
     }
 
+    /** Registra un nuevo inventario de producto en una sede. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Stock crear(@Valid @RequestBody StockRequest request) {
         return service.crear(request);
     }
 
+    /** Actualiza la cantidad y el punto de recompra de un registro de stock. */
     @PutMapping("/{id_producto}/{id_sede}")
     public Stock actualizar(@PathVariable("id_producto") Integer idProducto,
                             @PathVariable("id_sede") Integer idSede,
@@ -71,6 +76,7 @@ public class StockController {
         return service.actualizar(idProducto, idSede, request);
     }
 
+    /** Elimina el registro de stock de un producto en una sede. */
     @DeleteMapping("/{id_producto}/{id_sede}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void borrar(@PathVariable("id_producto") Integer idProducto,

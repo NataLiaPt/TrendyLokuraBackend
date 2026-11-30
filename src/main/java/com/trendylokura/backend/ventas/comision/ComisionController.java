@@ -19,6 +19,9 @@ import com.trendylokura.backend.ventas.comision.dto.ComisionRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Controlador REST para gestionar las comisiones sobre ventas.
+ */
 @RestController
 @RequestMapping("/api/comisiones")
 @RequiredArgsConstructor
@@ -26,22 +29,26 @@ public class ComisionController {
 
     private final ComisionService service;
 
+    /** Lista las comisiones aplicando los filtros de consulta recibidos. */
     @GetMapping
     public List<Comision> listar(@RequestParam Map<String, String> filtros) {
         return service.listar(filtros);
     }
 
+    /** Busca una comisión por su identificador. */
     @GetMapping("/{id_comision}")
     public Comision buscar(@PathVariable("id_comision") Integer idComision) {
         return service.buscar(idComision);
     }
 
+    /** Registra una nueva comisión. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Comision crear(@Valid @RequestBody ComisionRequest request) {
         return service.crear(request);
     }
 
+    /** Actualiza los datos de una comisión existente. */
     @PutMapping("/{id_comision}")
     public Comision actualizar(@PathVariable("id_comision") Integer idComision,
                                @Valid @RequestBody ComisionRequest request) {

@@ -20,6 +20,7 @@ import com.trendylokura.backend.catalogo.producto.dto.ProductoRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+/** Controlador REST para la gestión de productos. */
 @RestController
 @RequestMapping("/api/productos")
 @RequiredArgsConstructor
@@ -27,11 +28,13 @@ public class ProductoController {
 
     private final ProductoService service;
 
+    /** Lista los productos según los filtros recibidos. */
     @GetMapping
     public List<Producto> listar(@RequestParam Map<String, String> filtros) {
         return service.listar(filtros);
     }
 
+    /** Busca un producto por su identificador. */
     @GetMapping("/{id_producto}")
     public Producto buscar(@PathVariable("id_producto") Integer idProducto) {
         return service.buscar(idProducto);
@@ -49,18 +52,21 @@ public class ProductoController {
         return service.sobrePromedioCategoria();
     }
 
+    /** Crea un nuevo producto. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Producto crear(@Valid @RequestBody ProductoRequest request) {
         return service.crear(request);
     }
 
+    /** Actualiza un producto existente. */
     @PutMapping("/{id_producto}")
     public Producto actualizar(@PathVariable("id_producto") Integer idProducto,
                                @Valid @RequestBody ProductoRequest request) {
         return service.actualizar(idProducto, request);
     }
 
+    /** Elimina un producto por su identificador. */
     @DeleteMapping("/{id_producto}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void borrar(@PathVariable("id_producto") Integer idProducto) {

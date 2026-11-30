@@ -20,6 +20,7 @@ import com.trendylokura.backend.catalogo.proveedor.dto.ProveedorRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+/** Controlador REST para la gestión de proveedores. */
 @RestController
 @RequestMapping("/api/proveedores")
 @RequiredArgsConstructor
@@ -27,28 +28,33 @@ public class ProveedorController {
 
     private final ProveedorService service;
 
+    /** Lista los proveedores según los filtros recibidos. */
     @GetMapping
     public List<Proveedor> listar(@RequestParam Map<String, String> filtros) {
         return service.listar(filtros);
     }
 
+    /** Busca un proveedor por su identificador. */
     @GetMapping("/{id_proveedor}")
     public Proveedor buscar(@PathVariable("id_proveedor") Integer idProveedor) {
         return service.buscar(idProveedor);
     }
 
+    /** Crea un nuevo proveedor. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Proveedor crear(@Valid @RequestBody ProveedorRequest request) {
         return service.crear(request);
     }
 
+    /** Actualiza un proveedor existente. */
     @PutMapping("/{id_proveedor}")
     public Proveedor actualizar(@PathVariable("id_proveedor") Integer idProveedor,
                                 @Valid @RequestBody ProveedorRequest request) {
         return service.actualizar(idProveedor, request);
     }
 
+    /** Elimina un proveedor por su identificador. */
     @DeleteMapping("/{id_proveedor}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void borrar(@PathVariable("id_proveedor") Integer idProveedor) {

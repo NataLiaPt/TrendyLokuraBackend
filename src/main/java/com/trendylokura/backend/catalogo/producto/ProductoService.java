@@ -13,6 +13,7 @@ import com.trendylokura.backend.common.query.TipoFiltro;
 
 import lombok.RequiredArgsConstructor;
 
+/** Servicio de lógica de negocio para productos. */
 @Service
 @RequiredArgsConstructor
 public class ProductoService {
@@ -27,10 +28,12 @@ public class ProductoService {
 
     private final ProductoRepository repo;
 
+    /** Obtiene el listado de productos filtrados. */
     public List<Producto> listar(Map<String, String> filtros) {
         return repo.listar(FiltroQuery.de(filtros, FILTROS));
     }
 
+    /** Obtiene un producto por su id o lanza excepción si no existe. */
     public Producto buscar(Integer idProducto) {
         return repo.buscarPorId(idProducto)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
@@ -47,11 +50,13 @@ public class ProductoService {
         return repo.sobrePromedioCategoria();
     }
 
+    /** Registra un nuevo producto. */
     @Transactional
     public Producto crear(ProductoRequest request) {
         return repo.insertar(request);
     }
 
+    /** Actualiza un producto existente o lanza excepción si no se encuentra. */
     @Transactional
     public Producto actualizar(Integer idProducto, ProductoRequest request) {
         return repo.actualizar(idProducto, request)
@@ -59,6 +64,7 @@ public class ProductoService {
                         "El producto " + idProducto + " no existe"));
     }
 
+    /** Elimina un producto o lanza excepción si no existe. */
     @Transactional
     public void borrar(Integer idProducto) {
         if (repo.borrar(idProducto) == 0) {

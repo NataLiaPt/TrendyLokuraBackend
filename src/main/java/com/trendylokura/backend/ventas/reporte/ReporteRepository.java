@@ -10,6 +10,9 @@ import org.springframework.stereotype.Repository;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Repositorio JDBC de solo lectura para consultar vistas de reportes.
+ */
 @Repository
 @RequiredArgsConstructor
 public class ReporteRepository {
@@ -29,6 +32,7 @@ public class ReporteRepository {
             ORDER BY ventas DESC, id_sede
             """;
 
+    /** Consulta la vista vista_ventas_por_sede ordenada por ventas descendentes. */
     public List<VentaPorSede> ventasPorSede() {
         return jdbc.query(VENTAS_POR_SEDE, new MapSqlParameterSource(), MAPPER);
     }

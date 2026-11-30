@@ -13,6 +13,7 @@ import com.trendylokura.backend.organizacion.sede.dto.SedeRequest;
 
 import lombok.RequiredArgsConstructor;
 
+/** Servicio con la lógica de negocio para gestionar sedes. */
 @Service
 @RequiredArgsConstructor
 public class SedeService {
@@ -24,21 +25,25 @@ public class SedeService {
 
     private final SedeRepository repo;
 
+    /** Lista sedes filtradas según los parámetros permitidos. */
     public List<Sede> listar(Map<String, String> filtros) {
         return repo.listar(FiltroQuery.de(filtros, FILTROS));
     }
 
+    /** Busca una sede por identificador o lanza excepción si no existe. */
     public Sede buscar(Integer idSede) {
         return repo.buscarPorId(idSede)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "La sede " + idSede + " no existe"));
     }
 
+    /** Registra una nueva sede en la base de datos. */
     @Transactional
     public Sede crear(SedeRequest request) {
         return repo.insertar(request);
     }
 
+    /** Actualiza una sede existente o lanza excepción si no se encuentra. */
     @Transactional
     public Sede actualizar(Integer idSede, SedeRequest request) {
         return repo.actualizar(idSede, request)
@@ -46,6 +51,7 @@ public class SedeService {
                         "La sede " + idSede + " no existe"));
     }
 
+    /** Elimina una sede por identificador o lanza excepción si no existe. */
     @Transactional
     public void borrar(Integer idSede) {
         if (repo.borrar(idSede) == 0) {

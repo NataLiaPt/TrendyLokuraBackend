@@ -32,6 +32,7 @@ public class VentaController {
 
     private final VentaService service;
 
+    /** Lista las líneas de venta aplicando los filtros de consulta recibidos. */
     @GetMapping
     public List<Venta> listar(@RequestParam Map<String, String> filtros) {
         return service.listar(filtros);
@@ -43,18 +44,21 @@ public class VentaController {
         return service.buscarVenta(idVenta);
     }
 
+    /** Busca una línea específica de una venta por id_venta e id_producto. */
     @GetMapping("/{id_venta}/{id_producto}")
     public Venta buscarLinea(@PathVariable("id_venta") Integer idVenta,
                              @PathVariable("id_producto") Integer idProducto) {
         return service.buscarLinea(idVenta, idProducto);
     }
 
+    /** Registra una venta con una o varias líneas de productos. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public VentaResponse crear(@Valid @RequestBody VentaRequest request) {
         return service.crear(request);
     }
 
+    /** Actualiza los datos de una línea específica de una venta existente. */
     @PutMapping("/{id_venta}/{id_producto}")
     public Venta actualizarLinea(@PathVariable("id_venta") Integer idVenta,
                                  @PathVariable("id_producto") Integer idProducto,

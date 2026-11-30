@@ -14,6 +14,7 @@ public record VentaResponse(
         String idCliente,
         List<Venta> lineas) {
 
+    /** Construye un VentaResponse agrupando la lista de líneas de una misma venta. */
     public static VentaResponse de(List<Venta> lineas) {
         Venta primera = lineas.get(0);
         return new VentaResponse(primera.getIdVenta(), primera.getIdEmpleado(),

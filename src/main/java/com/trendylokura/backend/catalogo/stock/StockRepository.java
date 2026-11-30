@@ -15,6 +15,7 @@ import com.trendylokura.backend.common.query.FiltroQuery;
 
 import lombok.RequiredArgsConstructor;
 
+/** Repositorio JDBC para operaciones sobre la tabla stock. */
 @Repository
 @RequiredArgsConstructor
 public class StockRepository {
@@ -110,15 +111,18 @@ public class StockRepository {
             DO UPDATE SET cantidad = stock.cantidad + EXCLUDED.cantidad
             """;
 
+    /** Consulta registros de stock aplicando los filtros dinámicos. */
     public List<Stock> listar(FiltroQuery filtros) {
         String sql = LISTAR + filtros.sql() + " ORDER BY id_producto, id_sede";
         return jdbc.query(sql, filtros.parametros(), MAPPER);
     }
 
+    /** Busca el stock de un producto en una sede. */
     public Optional<Stock> buscar(Integer idProducto, Integer idSede) {
         return jdbc.query(BUSCAR, clave(idProducto, idSede), MAPPER).stream().findFirst();
     }
 
+    /** Inserta un registro de stock, usando el valor por defecto de cantidad si no fue enviado. */
     public Stock insertar(StockRequest request) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("id_producto", request.getIdProducto())
@@ -129,6 +133,7 @@ public class StockRepository {
         return jdbc.queryForObject(sql, params, MAPPER);
     }
 
+    /** Actualiza cantidad y punto de recompra y devuelve el registro modificado. */
     public Optional<Stock> actualizar(Integer idProducto, Integer idSede,
                                       StockActualizacionRequest request) {
         MapSqlParameterSource params = clave(idProducto, idSede)
@@ -137,14 +142,17 @@ public class StockRepository {
         return jdbc.query(ACTUALIZAR, params, MAPPER).stream().findFirst();
     }
 
+    /** Elimina el registro de stock por producto y sede. */
     public int borrar(Integer idProducto, Integer idSede) {
         return jdbc.update(BORRAR, clave(idProducto, idSede));
     }
 
+    /** Consulta los productos en o por debajo de su punto de recompra. */
     public List<StockBajoRecompra> bajoRecompra() {
         return jdbc.query(BAJO_RECOMPRA, new MapSqlParameterSource(), MAPPER_ALERTA);
     }
 
+    /** Descuenta unidades del stock si hay existencias suficientes. */
     public int descontar(Integer idProducto, Integer idSede, int cantidad) {
         return jdbc.update(DESCONTAR, new MapSqlParameterSource()
                 .addValue("id_producto", idProducto)
@@ -152,6 +160,7 @@ public class StockRepository {
                 .addValue("cantidad", cantidad));
     }
 
+    /** Resta unidades de la sede de origen durante un traslado si hay saldo suficiente. */
     public int restarOrigen(Integer idProducto, Integer idSedeOrigen, int cantidad) {
         return jdbc.update(RESTAR_ORIGEN, new MapSqlParameterSource()
                 .addValue("id_producto", idProducto)
@@ -159,6 +168,7 @@ public class StockRepository {
                 .addValue("cantidad", cantidad));
     }
 
+    /** Suma unidades en la sede de destino o crea el registro si no existe. */
     public void sumarDestino(Integer idProducto, Integer idSedeOrigen, Integer idSedeDestino,
                              int cantidad) {
         jdbc.update(SUMAR_DESTINO, new MapSqlParameterSource()
@@ -168,6 +178,7 @@ public class StockRepository {
                 .addValue("cantidad", cantidad));
     }
 
+    /** Construye los parámetros de clave primaria compuesta (producto y sede). */
     private static MapSqlParameterSource clave(Integer idProducto, Integer idSede) {
         return new MapSqlParameterSource()
                 .addValue("id_producto", idProducto)

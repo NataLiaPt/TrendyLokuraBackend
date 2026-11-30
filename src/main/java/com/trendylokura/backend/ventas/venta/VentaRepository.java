@@ -16,6 +16,9 @@ import com.trendylokura.backend.ventas.venta.dto.LineaVentaRequest;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Repositorio JDBC para la tabla venta y consultas auxiliares de secuencia y sede.
+ */
 @Repository
 @RequiredArgsConstructor
 public class VentaRepository {
@@ -73,29 +76,35 @@ public class VentaRepository {
             RETURNING %s
             """.formatted(COLUMNAS);
 
+    /** Obtiene el siguiente identificador único de la secuencia seq_venta. */
     public Integer siguienteIdVenta() {
         return jdbc.queryForObject(SIGUIENTE_ID, Map.of(), Integer.class);
     }
 
+    /** Obtiene el id_sede asociado al empleado indicado por su cédula. */
     public Optional<Integer> buscarSedeEmpleado(String cedula) {
         return jdbc.query(SEDE_EMPLEADO, new MapSqlParameterSource("cedula", cedula),
                         (rs, fila) -> rs.getInt(1))
                 .stream().findFirst();
     }
 
+    /** Consulta líneas de venta aplicando filtros dinámicos ordenados por venta y producto. */
     public List<Venta> listar(FiltroQuery filtros) {
         String sql = LISTAR + filtros.sql() + " ORDER BY id_venta, id_producto";
         return jdbc.query(sql, filtros.parametros(), MAPPER);
     }
 
+    /** Lista todas las líneas pertenecientes a un id_venta ordenadas por producto. */
     public List<Venta> listarPorVenta(Integer idVenta) {
         return jdbc.query(LISTAR_POR_VENTA, new MapSqlParameterSource("id_venta", idVenta), MAPPER);
     }
 
+    /** Busca una línea puntual de venta por su clave compuesta (id_venta, id_producto). */
     public Optional<Venta> buscarLinea(Integer idVenta, Integer idProducto) {
         return jdbc.query(BUSCAR_LINEA, clave(idVenta, idProducto), MAPPER).stream().findFirst();
     }
 
+    /** Inserta una línea de venta, omitiendo descuento cuando no se envió para usar el valor por defecto. */
     public void insertarLinea(Integer idVenta, String idEmpleado, String idCliente,
                               LineaVentaRequest linea) {
         MapSqlParameterSource params = new MapSqlParameterSource()
@@ -108,6 +117,7 @@ public class VentaRepository {
         jdbc.update(sql, params);
     }
 
+    /** Actualiza los datos de una línea de venta existente y devuelve la fila actualizada. */
     public Optional<Venta> actualizarLinea(Integer idVenta, Integer idProducto,
                                            LineaVentaActualizacionRequest request) {
         MapSqlParameterSource params = clave(idVenta, idProducto)
@@ -117,6 +127,7 @@ public class VentaRepository {
         return jdbc.query(ACTUALIZAR_LINEA, params, MAPPER).stream().findFirst();
     }
 
+    /** Construye el mapa de parámetros con la clave primaria compuesta de venta. */
     private static MapSqlParameterSource clave(Integer idVenta, Integer idProducto) {
         return new MapSqlParameterSource()
                 .addValue("id_venta", idVenta)

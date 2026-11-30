@@ -45,6 +45,7 @@ public class VentaRequest {
 
     private boolean descuentoEnviado;
 
+    /** Registra el descuento de línea única y marca que el campo fue enviado en el JSON. */
     @JsonSetter("descuento")
     public void setDescuento(BigDecimal descuento) {
         this.descuento = descuento;

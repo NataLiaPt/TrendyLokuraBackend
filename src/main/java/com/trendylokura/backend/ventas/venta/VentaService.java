@@ -20,6 +20,9 @@ import com.trendylokura.backend.catalogo.stock.StockRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Servicio de negocio para registrar, consultar y actualizar ventas y sus líneas.
+ */
 @Service
 @RequiredArgsConstructor
 public class VentaService {
@@ -34,6 +37,7 @@ public class VentaService {
     private final VentaRepository repo;
     private final StockRepository stockRepository;
 
+    /** Lista las líneas de venta que coinciden con los filtros recibidos. */
     public List<Venta> listar(Map<String, String> filtros) {
         return repo.listar(FiltroQuery.de(filtros, FILTROS));
     }
@@ -47,6 +51,7 @@ public class VentaService {
         return VentaResponse.de(lineas);
     }
 
+    /** Busca una línea específica de venta o lanza excepción si no existe. */
     public Venta buscarLinea(Integer idVenta, Integer idProducto) {
         return repo.buscarLinea(idVenta, idProducto)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
@@ -76,6 +81,7 @@ public class VentaService {
         return buscarVenta(idVenta);
     }
 
+    /** Actualiza una línea de venta existente o lanza excepción si no se encuentra. */
     @Transactional
     public Venta actualizarLinea(Integer idVenta, Integer idProducto,
                                  LineaVentaActualizacionRequest request) {
@@ -113,6 +119,7 @@ public class VentaService {
                 "La venta debe incluir al menos una línea ('lineas' o 'id_producto')");
     }
 
+    /** Verifica que cada línea tenga id_producto y que descuento no sea null explícito. */
     private static void validarDescuentos(List<LineaVentaRequest> lineas) {
         for (LineaVentaRequest linea : lineas) {
             if (linea.getIdProducto() == null) {

@@ -7,6 +7,7 @@ package com.trendylokura.backend.common.error;
  */
 public class ConflictoException extends RuntimeException {
 
+    /** Crea la excepcion de conflicto con el mensaje descriptivo para el cliente. */
     public ConflictoException(String mensaje) {
         super(mensaje);
     }

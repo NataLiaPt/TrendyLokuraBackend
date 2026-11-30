@@ -14,6 +14,7 @@ import com.trendylokura.backend.common.query.FiltroQuery;
 
 import lombok.RequiredArgsConstructor;
 
+/** Repositorio JDBC para operaciones sobre la tabla proveedores. */
 @Repository
 @RequiredArgsConstructor
 public class ProveedorRepository {
@@ -53,17 +54,20 @@ public class ProveedorRepository {
             DELETE FROM proveedores WHERE id_proveedor = :id_proveedor
             """;
 
+    /** Consulta proveedores aplicando los filtros dinámicos. */
     public List<Proveedor> listar(FiltroQuery filtros) {
         String sql = LISTAR + filtros.sql() + " ORDER BY id_proveedor";
         return jdbc.query(sql, filtros.parametros(), MAPPER);
     }
 
+    /** Busca un proveedor por su id en la base de datos. */
     public Optional<Proveedor> buscarPorId(Integer idProveedor) {
         return jdbc.query(BUSCAR_POR_ID,
                         new MapSqlParameterSource("id_proveedor", idProveedor), MAPPER)
                 .stream().findFirst();
     }
 
+    /** Inserta un nuevo proveedor y devuelve el registro creado. */
     public Proveedor insertar(ProveedorRequest request) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("nombre", request.getNombre())
@@ -71,6 +75,7 @@ public class ProveedorRepository {
         return jdbc.queryForObject(INSERTAR, params, MAPPER);
     }
 
+    /** Actualiza los datos de un proveedor y devuelve el registro modificado. */
     public Optional<Proveedor> actualizar(Integer idProveedor, ProveedorRequest request) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("id_proveedor", idProveedor)
@@ -79,6 +84,7 @@ public class ProveedorRepository {
         return jdbc.query(ACTUALIZAR, params, MAPPER).stream().findFirst();
     }
 
+    /** Elimina un proveedor por su id y devuelve la cantidad de filas afectadas. */
     public int borrar(Integer idProveedor) {
         return jdbc.update(BORRAR, new MapSqlParameterSource("id_proveedor", idProveedor));
     }

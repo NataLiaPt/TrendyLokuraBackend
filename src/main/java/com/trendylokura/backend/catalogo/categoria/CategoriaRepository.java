@@ -14,6 +14,7 @@ import com.trendylokura.backend.common.query.FiltroQuery;
 
 import lombok.RequiredArgsConstructor;
 
+/** Repositorio JDBC para operaciones sobre la tabla categoria. */
 @Repository
 @RequiredArgsConstructor
 public class CategoriaRepository {
@@ -53,17 +54,20 @@ public class CategoriaRepository {
             DELETE FROM categoria WHERE id_categoria = :id_categoria
             """;
 
+    /** Consulta categorías aplicando los filtros dinámicos. */
     public List<Categoria> listar(FiltroQuery filtros) {
         String sql = LISTAR + filtros.sql() + " ORDER BY id_categoria";
         return jdbc.query(sql, filtros.parametros(), MAPPER);
     }
 
+    /** Busca una categoría por su id en la base de datos. */
     public Optional<Categoria> buscarPorId(Integer idCategoria) {
         return jdbc.query(BUSCAR_POR_ID,
                         new MapSqlParameterSource("id_categoria", idCategoria), MAPPER)
                 .stream().findFirst();
     }
 
+    /** Inserta una nueva categoría y devuelve el registro creado. */
     public Categoria insertar(CategoriaRequest request) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("nombre", request.getNombre())
@@ -71,6 +75,7 @@ public class CategoriaRepository {
         return jdbc.queryForObject(INSERTAR, params, MAPPER);
     }
 
+    /** Actualiza los datos de una categoría y devuelve el registro modificado. */
     public Optional<Categoria> actualizar(Integer idCategoria, CategoriaRequest request) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("id_categoria", idCategoria)
@@ -79,6 +84,7 @@ public class CategoriaRepository {
         return jdbc.query(ACTUALIZAR, params, MAPPER).stream().findFirst();
     }
 
+    /** Elimina una categoría por su id y devuelve la cantidad de filas afectadas. */
     public int borrar(Integer idCategoria) {
         return jdbc.update(BORRAR, new MapSqlParameterSource("id_categoria", idCategoria));
     }

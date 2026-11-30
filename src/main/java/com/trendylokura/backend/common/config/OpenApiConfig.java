@@ -13,6 +13,7 @@ import io.swagger.v3.oas.models.info.Info;
 @Configuration
 public class OpenApiConfig {
 
+    /** Define el bean de OpenAPI con el titulo, version y descripcion de la API REST. */
     @Bean
     public OpenAPI trendyLokuraOpenAPI() {
         return new OpenAPI().info(new Info()

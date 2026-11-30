@@ -18,6 +18,7 @@ import com.trendylokura.backend.common.query.TipoFiltro;
 
 import lombok.RequiredArgsConstructor;
 
+/** Servicio de lógica de negocio para el inventario y traslados de stock. */
 @Service
 @RequiredArgsConstructor
 public class StockService {
@@ -30,10 +31,12 @@ public class StockService {
 
     private final StockRepository repo;
 
+    /** Obtiene el listado de registros de stock filtrados. */
     public List<Stock> listar(Map<String, String> filtros) {
         return repo.listar(FiltroQuery.de(filtros, FILTROS));
     }
 
+    /** Obtiene el stock de un producto en una sede o lanza excepción si no existe. */
     public Stock buscar(Integer idProducto, Integer idSede) {
         return repo.buscar(idProducto, idSede)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
@@ -45,6 +48,7 @@ public class StockService {
         return repo.bajoRecompra();
     }
 
+    /** Registra un nuevo stock validando que la cantidad no sea nula explícitamente. */
     @Transactional
     public Stock crear(StockRequest request) {
         if (request.isCantidadEnviada() && request.getCantidad() == null) {
@@ -54,6 +58,7 @@ public class StockService {
         return repo.insertar(request);
     }
 
+    /** Actualiza el stock de un producto en una sede o lanza excepción si no existe. */
     @Transactional
     public Stock actualizar(Integer idProducto, Integer idSede,
                             StockActualizacionRequest request) {
@@ -62,6 +67,7 @@ public class StockService {
                         "No hay stock del producto " + idProducto + " en la sede " + idSede));
     }
 
+    /** Elimina el stock de un producto en una sede o lanza excepción si no existe. */
     @Transactional
     public void borrar(Integer idProducto, Integer idSede) {
         if (repo.borrar(idProducto, idSede) == 0) {

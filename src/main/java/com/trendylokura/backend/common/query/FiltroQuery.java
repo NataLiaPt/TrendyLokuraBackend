@@ -17,10 +17,12 @@ public final class FiltroQuery {
 
     private final Map<String, Object> valores;
 
+    /** Construye una instancia inmutable con los valores de filtro ya convertidos. */
     private FiltroQuery(Map<String, Object> valores) {
         this.valores = valores;
     }
 
+    /** Valida y convierte los parametros recibidos segun el mapa de filtros permitidos. */
     public static FiltroQuery de(Map<String, String> recibidos,
                                  Map<String, TipoFiltro> permitidos) {
         Map<String, Object> valores = new LinkedHashMap<>();
@@ -37,10 +39,12 @@ public final class FiltroQuery {
         return new FiltroQuery(valores);
     }
 
+    /** Devuelve una instancia sin filtros aplicados. */
     public static FiltroQuery ninguno() {
         return new FiltroQuery(Map.of());
     }
 
+    /** Indica si no se ha especificado ningun filtro. */
     public boolean vacio() {
         return valores.isEmpty();
     }
@@ -54,6 +58,7 @@ public final class FiltroQuery {
         return sb.toString();
     }
 
+    /** Genera la fuente de parametros nombrados lista para ejecutar la consulta JDBC. */
     public MapSqlParameterSource parametros() {
         MapSqlParameterSource fuente = new MapSqlParameterSource();
         valores.forEach(fuente::addValue);

@@ -7,6 +7,7 @@ package com.trendylokura.backend.common.error;
  */
 public class SolicitudInvalidaException extends RuntimeException {
 
+    /** Crea la excepcion de solicitud invalida con el mensaje de error de validacion. */
     public SolicitudInvalidaException(String mensaje) {
         super(mensaje);
     }

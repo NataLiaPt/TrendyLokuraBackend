@@ -14,6 +14,9 @@ import com.trendylokura.backend.ventas.comision.dto.ComisionRequest;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Repositorio JDBC para la tabla comisiones.
+ */
 @Repository
 @RequiredArgsConstructor
 public class ComisionRepository {
@@ -51,26 +54,31 @@ public class ComisionRepository {
             RETURNING %s
             """.formatted(COLUMNAS);
 
+    /** Consulta comisiones aplicando filtros dinámicos ordenados por id_comision. */
     public List<Comision> listar(FiltroQuery filtros) {
         String sql = LISTAR + filtros.sql() + " ORDER BY id_comision";
         return jdbc.query(sql, filtros.parametros(), MAPPER);
     }
 
+    /** Busca una comisión por su id_comision. */
     public Optional<Comision> buscarPorId(Integer idComision) {
         return jdbc.query(BUSCAR_POR_ID,
                         new MapSqlParameterSource("id_comision", idComision), MAPPER)
                 .stream().findFirst();
     }
 
+    /** Inserta una nueva fila en comisiones y devuelve el registro creado. */
     public Comision insertar(ComisionRequest request) {
         return jdbc.queryForObject(INSERTAR, parametros(null, request), MAPPER);
     }
 
+    /** Actualiza una comisión existente y devuelve el registro modificado si existe. */
     public Optional<Comision> actualizar(Integer idComision, ComisionRequest request) {
         return jdbc.query(ACTUALIZAR, parametros(idComision, request), MAPPER)
                 .stream().findFirst();
     }
 
+    /** Construye el mapa de parámetros SQL para insertar o actualizar una comisión. */
     private static MapSqlParameterSource parametros(Integer idComision, ComisionRequest request) {
         return new MapSqlParameterSource()
                 .addValue("id_comision", idComision)

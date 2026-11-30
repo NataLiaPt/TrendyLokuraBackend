@@ -31,6 +31,7 @@ public class StockRequest {
 
     private boolean cantidadEnviada;
 
+    /** Asigna la cantidad y marca que el campo fue enviado en el cuerpo JSON. */
     @JsonSetter("cantidad")
     public void setCantidad(Integer cantidad) {
         this.cantidad = cantidad;

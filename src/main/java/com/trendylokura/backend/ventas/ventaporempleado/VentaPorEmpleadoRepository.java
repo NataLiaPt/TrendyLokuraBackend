@@ -15,6 +15,9 @@ import com.trendylokura.backend.ventas.ventaporempleado.dto.VentaPorEmpleadoRequ
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Repositorio JDBC para la tabla ventas_por_empleado.
+ */
 @Repository
 @RequiredArgsConstructor
 public class VentaPorEmpleadoRepository {
@@ -63,17 +66,20 @@ public class VentaPorEmpleadoRepository {
             DELETE FROM ventas_por_empleado WHERE id_empleado = :id_empleado
             """;
 
+    /** Consulta registros de ventas_por_empleado aplicando filtros dinámicos ordenados por empleado. */
     public List<VentaPorEmpleado> listar(FiltroQuery filtros) {
         String sql = LISTAR + filtros.sql() + " ORDER BY id_empleado";
         return jdbc.query(sql, filtros.parametros(), MAPPER);
     }
 
+    /** Busca el registro de ventas acumulado para el empleado indicado. */
     public Optional<VentaPorEmpleado> buscarPorEmpleado(String idEmpleado) {
         return jdbc.query(BUSCAR_POR_EMPLEADO,
                         new MapSqlParameterSource("id_empleado", idEmpleado), MAPPER)
                 .stream().findFirst();
     }
 
+    /** Inserta un nuevo acumulado de ventas por empleado y devuelve el registro creado. */
     public VentaPorEmpleado insertar(VentaPorEmpleadoRequest request) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("id_empleado", request.getIdEmpleado())
@@ -84,6 +90,7 @@ public class VentaPorEmpleadoRepository {
         return jdbc.queryForObject(sql, params, MAPPER);
     }
 
+    /** Actualiza el acumulado de ventas de un empleado y devuelve el registro modificado si existe. */
     public Optional<VentaPorEmpleado> actualizar(String idEmpleado,
                                                  VentaPorEmpleadoActualizacionRequest request) {
         MapSqlParameterSource params = new MapSqlParameterSource()
@@ -94,6 +101,7 @@ public class VentaPorEmpleadoRepository {
         return jdbc.query(ACTUALIZAR, params, MAPPER).stream().findFirst();
     }
 
+    /** Elimina el acumulado de ventas del empleado y devuelve el número de filas afectadas. */
     public int borrar(String idEmpleado) {
         return jdbc.update(BORRAR, new MapSqlParameterSource("id_empleado", idEmpleado));
     }

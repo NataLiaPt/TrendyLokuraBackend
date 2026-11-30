@@ -29,21 +29,25 @@ public class ComisionService {
 
     private final ComisionRepository repo;
 
+    /** Lista las comisiones que coinciden con los filtros recibidos. */
     public List<Comision> listar(Map<String, String> filtros) {
         return repo.listar(FiltroQuery.de(filtros, FILTROS));
     }
 
+    /** Busca una comisión por id o lanza excepción si no existe. */
     public Comision buscar(Integer idComision) {
         return repo.buscarPorId(idComision)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "La comisión " + idComision + " no existe"));
     }
 
+    /** Crea una nueva comisión en la base de datos. */
     @Transactional
     public Comision crear(ComisionRequest request) {
         return repo.insertar(request);
     }
 
+    /** Actualiza una comisión existente o lanza excepción si no se encuentra. */
     @Transactional
     public Comision actualizar(Integer idComision, ComisionRequest request) {
         return repo.actualizar(idComision, request)

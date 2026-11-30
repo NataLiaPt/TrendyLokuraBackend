@@ -21,6 +21,9 @@ import com.trendylokura.backend.ventas.ventaporempleado.dto.VentaPorEmpleadoRequ
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Controlador REST para gestionar el acumulado de ventas por empleado.
+ */
 @RestController
 @RequestMapping("/api/ventas-por-empleado")
 @RequiredArgsConstructor
@@ -28,22 +31,26 @@ public class VentaPorEmpleadoController {
 
     private final VentaPorEmpleadoService service;
 
+    /** Lista los acumulados de ventas por empleado aplicando los filtros recibidos. */
     @GetMapping
     public List<VentaPorEmpleado> listar(@RequestParam Map<String, String> filtros) {
         return service.listar(filtros);
     }
 
+    /** Busca el acumulado de ventas de un empleado por su identificador. */
     @GetMapping("/{id_empleado}")
     public VentaPorEmpleado buscar(@PathVariable("id_empleado") String idEmpleado) {
         return service.buscar(idEmpleado);
     }
 
+    /** Registra un nuevo acumulado de ventas para un empleado. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public VentaPorEmpleado crear(@Valid @RequestBody VentaPorEmpleadoRequest request) {
         return service.crear(request);
     }
 
+    /** Actualiza el acumulado de ventas de un empleado existente. */
     @PutMapping("/{id_empleado}")
     public VentaPorEmpleado actualizar(
             @PathVariable("id_empleado") String idEmpleado,
@@ -51,6 +58,7 @@ public class VentaPorEmpleadoController {
         return service.actualizar(idEmpleado, request);
     }
 
+    /** Elimina el acumulado de ventas de un empleado. */
     @DeleteMapping("/{id_empleado}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void borrar(@PathVariable("id_empleado") String idEmpleado) {

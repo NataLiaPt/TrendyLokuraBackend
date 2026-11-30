@@ -14,6 +14,7 @@ import com.trendylokura.backend.organizacion.sede.dto.SedeRequest;
 
 import lombok.RequiredArgsConstructor;
 
+/** Repositorio JDBC para operaciones de acceso a datos de sedes. */
 @Repository
 @RequiredArgsConstructor
 public class SedeRepository {
@@ -53,16 +54,19 @@ public class SedeRepository {
             DELETE FROM sedes WHERE id_sede = :id_sede
             """;
 
+    /** Consulta sedes aplicando los filtros dinámicos y ordenadas por id_sede. */
     public List<Sede> listar(FiltroQuery filtros) {
         String sql = LISTAR + filtros.sql() + " ORDER BY id_sede";
         return jdbc.query(sql, filtros.parametros(), MAPPER);
     }
 
+    /** Obtiene una sede por su identificador si existe en la base de datos. */
     public Optional<Sede> buscarPorId(Integer idSede) {
         return jdbc.query(BUSCAR_POR_ID, new MapSqlParameterSource("id_sede", idSede), MAPPER)
                 .stream().findFirst();
     }
 
+    /** Inserta una nueva sede y devuelve el registro creado. */
     public Sede insertar(SedeRequest request) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("nombre", request.getNombre())
@@ -70,6 +74,7 @@ public class SedeRepository {
         return jdbc.queryForObject(INSERTAR, params, MAPPER);
     }
 
+    /** Actualiza una sede por id_sede y devuelve el registro actualizado si existe. */
     public Optional<Sede> actualizar(Integer idSede, SedeRequest request) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("id_sede", idSede)
@@ -78,6 +83,7 @@ public class SedeRepository {
         return jdbc.query(ACTUALIZAR, params, MAPPER).stream().findFirst();
     }
 
+    /** Elimina una sede por id_sede y devuelve el número de filas afectadas. */
     public int borrar(Integer idSede) {
         return jdbc.update(BORRAR, new MapSqlParameterSource("id_sede", idSede));
     }

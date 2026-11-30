@@ -12,6 +12,7 @@ import com.trendylokura.backend.common.error.SolicitudInvalidaException;
 public enum TipoFiltro {
 
     ENTERO {
+        /** Convierte el valor textual del filtro a Integer o lanza error 400 si no es entero. */
         @Override
         public Object convertir(String columna, String valor) {
             try {
@@ -23,6 +24,7 @@ public enum TipoFiltro {
         }
     },
     DECIMAL {
+        /** Convierte el valor textual del filtro a BigDecimal o lanza error 400 si no es decimal. */
         @Override
         public Object convertir(String columna, String valor) {
             try {
@@ -34,11 +36,13 @@ public enum TipoFiltro {
         }
     },
     TEXTO {
+        /** Retorna el valor textual del filtro sin transformaciones adicionales. */
         @Override
         public Object convertir(String columna, String valor) {
             return valor;
         }
     };
 
+    /** Convierte el valor recibido como cadena al tipo Java esperado para la columna. */
     public abstract Object convertir(String columna, String valor);
 }

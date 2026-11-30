@@ -14,12 +14,14 @@ public class CorsConfig implements WebMvcConfigurer {
 
     private final String[] origenesPermitidos;
 
+    /** Inicializa la configuracion CORS con los origenes permitidos. */
     public CorsConfig(
             @Value("${app.cors.allowed-origins:http://localhost:4200,http://localhost:5173,http://localhost:3000}")
             String[] origenesPermitidos) {
         this.origenesPermitidos = origenesPermitidos;
     }
 
+    /** Registra las reglas de origen, metodos y cabeceras permitidas para las rutas de la API. */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")

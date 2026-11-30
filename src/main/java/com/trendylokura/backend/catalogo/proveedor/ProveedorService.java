@@ -13,6 +13,7 @@ import com.trendylokura.backend.common.query.TipoFiltro;
 
 import lombok.RequiredArgsConstructor;
 
+/** Servicio de lógica de negocio para proveedores. */
 @Service
 @RequiredArgsConstructor
 public class ProveedorService {
@@ -24,21 +25,25 @@ public class ProveedorService {
 
     private final ProveedorRepository repo;
 
+    /** Obtiene el listado de proveedores filtrados. */
     public List<Proveedor> listar(Map<String, String> filtros) {
         return repo.listar(FiltroQuery.de(filtros, FILTROS));
     }
 
+    /** Obtiene un proveedor por su id o lanza excepción si no existe. */
     public Proveedor buscar(Integer idProveedor) {
         return repo.buscarPorId(idProveedor)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "El proveedor " + idProveedor + " no existe"));
     }
 
+    /** Registra un nuevo proveedor. */
     @Transactional
     public Proveedor crear(ProveedorRequest request) {
         return repo.insertar(request);
     }
 
+    /** Actualiza un proveedor existente o lanza excepción si no se encuentra. */
     @Transactional
     public Proveedor actualizar(Integer idProveedor, ProveedorRequest request) {
         return repo.actualizar(idProveedor, request)
@@ -46,6 +51,7 @@ public class ProveedorService {
                         "El proveedor " + idProveedor + " no existe"));
     }
 
+    /** Elimina un proveedor o lanza excepción si no existe. */
     @Transactional
     public void borrar(Integer idProveedor) {
         if (repo.borrar(idProveedor) == 0) {

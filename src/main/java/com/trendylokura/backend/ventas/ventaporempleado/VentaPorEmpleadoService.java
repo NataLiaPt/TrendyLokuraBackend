@@ -15,6 +15,9 @@ import com.trendylokura.backend.ventas.ventaporempleado.dto.VentaPorEmpleadoRequ
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Servicio de negocio para gestionar el acumulado de ventas por empleado.
+ */
 @Service
 @RequiredArgsConstructor
 public class VentaPorEmpleadoService {
@@ -27,16 +30,19 @@ public class VentaPorEmpleadoService {
 
     private final VentaPorEmpleadoRepository repo;
 
+    /** Lista los acumulados de ventas por empleado que coinciden con los filtros. */
     public List<VentaPorEmpleado> listar(Map<String, String> filtros) {
         return repo.listar(FiltroQuery.de(filtros, FILTROS));
     }
 
+    /** Busca el acumulado de un empleado o lanza excepción si no existe. */
     public VentaPorEmpleado buscar(String idEmpleado) {
         return repo.buscarPorEmpleado(idEmpleado)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No hay acumulado de ventas para el empleado " + idEmpleado));
     }
 
+    /** Registra un nuevo acumulado de ventas validando que descuento no sea null explícito. */
     @Transactional
     public VentaPorEmpleado crear(VentaPorEmpleadoRequest request) {
         if (request.isDescuentoEnviado() && request.getDescuento() == null) {
@@ -46,6 +52,7 @@ public class VentaPorEmpleadoService {
         return repo.insertar(request);
     }
 
+    /** Actualiza el acumulado de un empleado o lanza excepción si no existe. */
     @Transactional
     public VentaPorEmpleado actualizar(String idEmpleado,
                                        VentaPorEmpleadoActualizacionRequest request) {
@@ -54,6 +61,7 @@ public class VentaPorEmpleadoService {
                         "No hay acumulado de ventas para el empleado " + idEmpleado));
     }
 
+    /** Elimina el acumulado de un empleado o lanza excepción si no existe. */
     @Transactional
     public void borrar(String idEmpleado) {
         if (repo.borrar(idEmpleado) == 0) {
