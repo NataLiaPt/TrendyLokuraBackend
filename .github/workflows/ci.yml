@@ -62,6 +62,13 @@ jobs:
       - name: Pruebas unitarias y de integracion (PostgreSQL 17 real)
         run: ./mvnw -B test
 
+      - name: Verificar que las pruebas se ejecutaron
+        run: |
+          total=$(grep -ho "Tests run: [0-9]*" target/surefire-reports/*.txt | awk -F': ' '{s+=$2} END {print s+0}')
+          echo "Pruebas ejecutadas en total: $total"
+          grep -h "Tests run:" target/surefire-reports/*.txt | sed 's/^/  /'
+          test "$total" -ge 80
+
       - name: Empaquetar
         run: ./mvnw -B -DskipTests package
 

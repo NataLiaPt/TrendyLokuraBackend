@@ -116,6 +116,9 @@
 						<include>**/*Tests.java</include>
 						<include>**/*IT.java</include>
 					</includes>
+					<!-- Si no se encuentra ninguna prueba, el build falla:
+					     evita que un CI verde oculte que no se ejecuto nada. -->
+					<failIfNoTests>true</failIfNoTests>
 				</configuration>
 			</plugin>
 		</plugins>
