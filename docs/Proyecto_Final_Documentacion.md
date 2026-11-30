@@ -6,6 +6,17 @@ Universidad Distrital Francisco José de Caldas · Entrega: 30 de noviembre de 2
 > Documento de la Parte 1 (documentación). La versión en Word se genera con
 > `docs/generar_documento.py` a partir de este archivo.
 
+## Integrantes
+
+| Nombre completo | Usuario GitHub | Rol |
+|---|---|---|
+| Bettsy Liliana Garcés | [@bettsygarbur](https://github.com/bettsygarbur) | Frontend |
+| Devin Santiago Alzate | [@devinalzate](https://github.com/devinalzate) | Frontend |
+| Ladi Yolima Martínez | [@lymq17](https://github.com/lymq17) | Backend |
+| Paula Natalia Rincón | [@NataLiaPt](https://github.com/NataLiaPt) | Backend |
+| Juan Camilo Moreno | [@JuanCamiloMorenoGalean0](https://github.com/JuanCamiloMorenoGalean0) | Backend |
+
+
 ---
 
 ## 1.1 Descripción del sistema
